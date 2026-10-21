@@ -1,0 +1,150 @@
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { usePreferences } from "../../context/PreferencesContext";
+import { useUI } from "../../i18n/ui";
+import { fitPage, isTwoUp, zoneAt, type Zone } from "../../reader/layout";
+import { guardSelection } from "../../reader/selection";
+import { spreadOf, step } from "../../reader/spread";
+import { SHEET_COLORS } from "../../reader/themes";
+import { usePages } from "../../reader/usePages";
+import type { WorkManifest } from "../../types";
+import { ReaderPage } from "./ReaderPage";
+
+// Height of the control row under the pages
+const CONTROLS_HEIGHT = 48;
+// Width of the strip beside each edge of the pages that holds a turn arrow
+const GUTTER = 32;
+
+interface ReaderProps {
+    manifest: WorkManifest;
+}
+
+// Default export so it lazy-loads: pdf.js is only downloaded on a work page.
+export default function Reader({ manifest }: ReaderProps) {
+    const ui = useUI();
+    const { theme } = usePreferences();
+    const count = manifest.pageCount;
+    const boxRef = useRef<HTMLDivElement>(null);
+    // the pages' room: the box's width, and the screen's height below the box's top
+    const [room, setRoom] = useState<{ width: number; height: number } | null>(null);
+    const [page, setPage] = useState(1);
+    // the side zone under the mouse, for the arrows beside the pages
+    const [hover, setHover] = useState<Zone>(0);
+    const [failed, setFailed] = useState(false);
+    const fail = useCallback(() => setFailed(true), []);
+
+    useEffect(() => {
+        const el = boxRef.current;
+        if (!el) return;
+        const measure = () => {
+            const top = el.getBoundingClientRect().top + window.scrollY;
+            setRoom({ width: el.clientWidth, height: window.innerHeight - top - CONTROLS_HEIGHT });
+        };
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(el);
+        window.addEventListener("resize", measure);
+        return () => {
+            observer.disconnect();
+            window.removeEventListener("resize", measure);
+        };
+    }, []);
+
+    useEffect(() => guardSelection(boxRef.current!), []);
+
+    const twoUp = room ? isTwoUp(room.width, room.height) : false;
+    const spread = spreadOf(page, count, twoUp);
+    const [first, last] = [spread.pages[0], spread.pages[spread.pages.length - 1]];
+    const pages = usePages(manifest, first, last, fail);
+    const turn = (dir: -1 | 1) => setPage((p) => step(p, count, twoUp, dir));
+
+    useEffect(() => {
+        function onKey(e: KeyboardEvent) {
+            const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+            if (dir !== 0) setPage((p) => step(p, count, twoUp, dir));
+        }
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, [count, twoUp]);
+
+    const size = room && fitPage(room.width, room.height, manifest.pageSize, twoUp);
+    const colors = SHEET_COLORS[theme];
+    // the directions there is a page to turn to
+    const dirs = ([-1, 1] as const).filter((dir) => (dir === -1 ? first > 1 : last < count));
+    // an empty page's width keeps a lone page on its side of the spine
+    const blank = size && <div style={{ width: size.width }} />;
+
+    // The arrows hang outside the pages but are children of their frame, so
+    // moving onto one keeps the mouse "over" the frame and the arrow in view
+    function onFrameMouseMove(e: MouseEvent<HTMLElement>) {
+        const rect = e.currentTarget.getBoundingClientRect();
+        setHover(zoneAt(e.clientX - rect.left, rect.width));
+    }
+
+    return (
+        <div translate="no" role="region" aria-label={ui.reader.region} className="px-3 sm:px-16 pt-6">
+            <div ref={boxRef} className="flex flex-col items-center">
+                {failed ? (
+                    <p className="py-16 text-f-sm text-c-muted">{ui.reader.error}</p>
+                ) : size && (
+                    <>
+                        <div className="flex">
+                            {spread.lone === "right" && blank}
+                            <div
+                                className="relative flex"
+                                style={{
+                                    background: colors.bg,
+                                    boxShadow: `0 0 0 1px ${colors.edge}, 0 8px 24px -12px var(--color-overlay)`,
+                                    "--reader-fg": colors.fg,
+                                } as CSSProperties}
+                                onMouseMove={onFrameMouseMove}
+                                onMouseLeave={() => setHover(0)}
+                            >
+                                {spread.pages.map((p) => (
+                                    <ReaderPage
+                                        key={p}
+                                        page={p}
+                                        data={pages.get(p) ?? null}
+                                        width={size.width}
+                                        height={size.height}
+                                        theme={theme}
+                                        onError={fail}
+                                    />
+                                ))}
+                                {spread.pages.length === 2 && (
+                                    <span aria-hidden="true" className="absolute inset-y-0 left-1/2 w-px pointer-events-none" style={{ background: colors.edge }} />
+                                )}
+                                {/* mouse only: the control row below turns pages for touch and screen readers */}
+                                {dirs.map((dir) => (
+                                    <button
+                                        key={dir}
+                                        tabIndex={-1}
+                                        aria-hidden="true"
+                                        onClick={() => turn(dir)}
+                                        className={`absolute inset-y-0 flex items-center justify-center text-f-lg text-c-muted hover:text-c-neon [@media(hover:none)]:hidden ${dir === -1 ? "right-full" : "left-full"} ${hover === dir ? "" : "opacity-0"}`}
+                                        style={{ width: GUTTER }}
+                                    >
+                                        {dir === -1 ? "‹" : "›"}
+                                    </button>
+                                ))}
+                            </div>
+                            {spread.lone === "left" && blank}
+                        </div>
+                        {/* the book's width, so the counter sits under its centre */}
+                        <div
+                            className="flex items-center justify-center gap-4 text-f-xs tracking-[0.08em] text-c-muted"
+                            style={{ width: twoUp ? 2 * size.width : size.width, height: CONTROLS_HEIGHT }}
+                        >
+                            <button aria-label={ui.reader.prev} disabled={first === 1} onClick={() => turn(-1)} className="text-f-lg hover:text-c-neon disabled:opacity-30 disabled:hover:text-c-muted">
+                                ‹
+                            </button>
+                            <span className="tabular-nums">{first === last ? first : `${first}–${last}`} / {count}</span>
+                            <button aria-label={ui.reader.next} disabled={last === count} onClick={() => turn(1)} className="text-f-lg hover:text-c-neon disabled:opacity-30 disabled:hover:text-c-muted">
+                                ›
+                            </button>
+                        </div>
+                    </>
+                )}
+            </div>
+        </div>
+    );
+}
