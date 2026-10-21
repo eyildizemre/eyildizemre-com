@@ -44,6 +44,10 @@ const tr = {
         // the counter, which turns into a page number field when pressed
         jump: (at: string, count: number) => `Sayfa ${at} / ${count}, sayfaya git`,
         pageNumber: "Sayfa numarası",
+        // the focus mode notice: a mouse and a touch wording, and its button
+        focusMouse: "Odak moduna geçmek için sayfanın ortasına iki kez tıklayınız. Çıkmak için yine iki kez tıklayabilir veya Esc'ye basabilirsiniz.",
+        focusTouch: "Odak moduna geçmek için sayfanın ortasına iki kez dokununuz. Çıkmak için yine iki kez dokunabilirsiniz.",
+        ok: "Tamam",
         error: "Bir sorun oluştu",
     },
     notFound: {
@@ -110,6 +114,9 @@ const en: UIStrings = {
         next: "Next page",
         jump: (at: string, count: number) => `Page ${at} of ${count}, go to page`,
         pageNumber: "Page number",
+        focusMouse: "To enter focus mode, click the middle of the page twice. To leave it, click twice again or press Esc.",
+        focusTouch: "To enter focus mode, tap the middle of the page twice. To leave it, tap twice again.",
+        ok: "OK",
         error: "Something went wrong",
     },
     notFound: {

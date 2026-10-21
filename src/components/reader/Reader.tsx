@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Mous
 import { usePreferences } from "../../context/PreferencesContext";
 import { useUI } from "../../i18n/ui";
 import { fitPage, isDoubleTap, isTap, isTwoUp, swipeDir, zoneAt, type Tap, type Zone } from "../../reader/layout";
+import { acknowledgeNotice, markNoticeShown, shouldShowNotice } from "../../reader/notice";
 import { loadPage, savePage } from "../../reader/position";
 import { guardSelection } from "../../reader/selection";
 import { parsePage, spreadOf, step } from "../../reader/spread";
@@ -12,6 +13,8 @@ import { ReaderPage } from "./ReaderPage";
 
 // Height of the control row under the pages
 const CONTROLS_HEIGHT = 48;
+// Room kept under the control row for the focus mode notice while it shows
+const NOTICE_HEIGHT = 48;
 // Width of the strip beside each edge of the pages that holds a turn arrow
 const GUTTER = 32;
 
@@ -38,6 +41,7 @@ export default function Reader({ manifest }: ReaderProps) {
     const pointerType = useRef("");
     // focus mode: the rest of the page fades out around the reader
     const [focus, setFocus] = useState(false);
+    const [notice, setNotice] = useState(shouldShowNotice);
     // the counter turns into a page number field while editing
     const [editing, setEditing] = useState(false);
     const counterRef = useRef<HTMLButtonElement>(null);
@@ -51,7 +55,8 @@ export default function Reader({ manifest }: ReaderProps) {
         if (!el) return;
         const measure = () => {
             const top = el.getBoundingClientRect().top + window.scrollY;
-            setRoom({ width: el.clientWidth, height: window.innerHeight - top - CONTROLS_HEIGHT });
+            const below = CONTROLS_HEIGHT + (notice ? NOTICE_HEIGHT : 0);
+            setRoom({ width: el.clientWidth, height: window.innerHeight - top - below });
         };
         measure();
         const observer = new ResizeObserver(measure);
@@ -61,7 +66,7 @@ export default function Reader({ manifest }: ReaderProps) {
             observer.disconnect();
             window.removeEventListener("resize", measure);
         };
-    }, []);
+    }, [notice]);
 
     useEffect(() => guardSelection(boxRef.current!), []);
 
@@ -83,6 +88,10 @@ export default function Reader({ manifest }: ReaderProps) {
     }, [count, twoUp]);
 
     useEffect(() => savePage(manifest.slug, page), [manifest.slug, page]);
+
+    useEffect(() => {
+        if (notice) markNoticeShown();
+    }, [notice]);
 
     useEffect(() => {
         if (!focus) return;
@@ -120,6 +129,17 @@ export default function Reader({ manifest }: ReaderProps) {
         setHover(zoneAt(e.clientX - rect.left, rect.width));
     }
 
+    function dismissNotice() {
+        acknowledgeNotice();
+        setNotice(false);
+    }
+
+    // using focus mode once is as good as reading the notice
+    function toggleFocus() {
+        setFocus((f) => !f);
+        if (notice) dismissNotice();
+    }
+
     // Focus mode toggles only from the middle zone; the outer quarters belong to turning
     function inMiddle(e: MouseEvent<HTMLElement>) {
         const rect = e.currentTarget.getBoundingClientRect();
@@ -132,7 +152,7 @@ export default function Reader({ manifest }: ReaderProps) {
     }
 
     function onFrameDoubleClick(e: MouseEvent<HTMLElement>) {
-        if (pointerType.current !== "touch" && inMiddle(e)) setFocus((f) => !f);
+        if (pointerType.current !== "touch" && inMiddle(e)) toggleFocus();
     }
 
     // Touch only: a mouse drag over the pages selects text. The browser keeps
@@ -152,7 +172,7 @@ export default function Reader({ manifest }: ReaderProps) {
             const tap = { x: e.clientX, y: e.clientY, time: e.timeStamp };
             const double = isDoubleTap(lastTap.current, tap);
             lastTap.current = double ? null : tap;
-            if (double && inMiddle(e)) setFocus((f) => !f);
+            if (double && inMiddle(e)) toggleFocus();
             return;
         }
         // a passage selected on the pages keeps them still until it is cleared
@@ -259,6 +279,18 @@ export default function Reader({ manifest }: ReaderProps) {
                                 ›
                             </button>
                         </div>
+                        {notice && (
+                            <p
+                                className="flex flex-wrap items-center justify-center gap-x-3 px-2 text-center text-f-xs text-c-muted"
+                                style={{ maxWidth: twoUp ? 2 * size.width : size.width, minHeight: NOTICE_HEIGHT }}
+                            >
+                                <span className="[@media(hover:none)]:hidden">{ui.reader.focusMouse}</span>
+                                <span className="hidden [@media(hover:none)]:inline">{ui.reader.focusTouch}</span>
+                                <button onClick={dismissNotice} className="text-c-neon hover:underline">
+                                    {ui.reader.ok}
+                                </button>
+                            </p>
+                        )}
                     </>
                 )}
             </div>
