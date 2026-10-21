@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Mous
 import { usePreferences } from "../../context/PreferencesContext";
 import { useUI } from "../../i18n/ui";
 import { fitPage, isTwoUp, swipeDir, zoneAt, type Zone } from "../../reader/layout";
+import { loadPage, savePage } from "../../reader/position";
 import { guardSelection } from "../../reader/selection";
 import { parsePage, spreadOf, step } from "../../reader/spread";
 import { SHEET_COLORS } from "../../reader/themes";
@@ -26,7 +27,7 @@ export default function Reader({ manifest }: ReaderProps) {
     const boxRef = useRef<HTMLDivElement>(null);
     // the pages' room: the box's width, and the screen's height below the box's top
     const [room, setRoom] = useState<{ width: number; height: number } | null>(null);
-    const [page, setPage] = useState(1);
+    const [page, setPage] = useState(() => loadPage(manifest.slug, count));
     // the side zone under the mouse, for the arrows beside the pages
     const [hover, setHover] = useState<Zone>(0);
     // where a touch on the pages began, until it ends as a swipe or not
@@ -74,6 +75,8 @@ export default function Reader({ manifest }: ReaderProps) {
         window.addEventListener("keydown", onKey);
         return () => window.removeEventListener("keydown", onKey);
     }, [count, twoUp]);
+
+    useEffect(() => savePage(manifest.slug, page), [manifest.slug, page]);
 
     useEffect(() => {
         if (editing || !refocus.current) return;
