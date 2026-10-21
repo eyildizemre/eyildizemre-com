@@ -21,3 +21,10 @@ export function step(page: number, count: number, twoUp: boolean, dir: 1 | -1): 
     const next = dir === 1 ? pages[pages.length - 1] + 1 : pages[0] - 1;
     return next >= 1 && next <= count ? spreadOf(next, count, twoUp).pages[0] : page;
 }
+
+// The page a typed number names, kept within the work; null if it names none
+export function parsePage(text: string, count: number): number | null {
+    const digits = text.trim();
+    if (!/^\d+$/.test(digits)) return null;
+    return Math.min(Math.max(Number(digits), 1), count);
+}

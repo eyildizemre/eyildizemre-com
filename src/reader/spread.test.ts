@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { spreadOf, step } from "./spread";
+import { parsePage, spreadOf, step } from "./spread";
 
 describe("spreadOf", () => {
     test("page 1 stands alone on the right", () => {
@@ -43,5 +43,23 @@ describe("step", () => {
     test("moves a page at a time on narrow screens", () => {
         expect(step(5, 10, false, 1)).toBe(6);
         expect(step(5, 10, false, -1)).toBe(4);
+    });
+});
+
+describe("parsePage", () => {
+    test("reads a typed page number", () => {
+        expect(parsePage("37", 53)).toBe(37);
+        expect(parsePage(" 5 ", 53)).toBe(5);
+    });
+
+    test("keeps the number within the work", () => {
+        expect(parsePage("999", 53)).toBe(53);
+        expect(parsePage("0", 53)).toBe(1);
+    });
+
+    test("names no page for anything but digits", () => {
+        expect(parsePage("", 53)).toBeNull();
+        expect(parsePage("4a", 53)).toBeNull();
+        expect(parsePage("-3", 53)).toBeNull();
     });
 });

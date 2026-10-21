@@ -41,6 +41,9 @@ const tr = {
         page: (n: number) => `Sayfa ${n}`,
         prev: "Önceki sayfa",
         next: "Sonraki sayfa",
+        // the counter, which turns into a page number field when pressed
+        jump: (at: string, count: number) => `Sayfa ${at} / ${count}, sayfaya git`,
+        pageNumber: "Sayfa numarası",
         error: "Bir sorun oluştu",
     },
     notFound: {
@@ -105,6 +108,8 @@ const en: UIStrings = {
         page: (n: number) => `Page ${n}`,
         prev: "Previous page",
         next: "Next page",
+        jump: (at: string, count: number) => `Page ${at} of ${count}, go to page`,
+        pageNumber: "Page number",
         error: "Something went wrong",
     },
     notFound: {

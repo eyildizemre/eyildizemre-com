@@ -3,7 +3,7 @@ import { usePreferences } from "../../context/PreferencesContext";
 import { useUI } from "../../i18n/ui";
 import { fitPage, isTwoUp, swipeDir, zoneAt, type Zone } from "../../reader/layout";
 import { guardSelection } from "../../reader/selection";
-import { spreadOf, step } from "../../reader/spread";
+import { parsePage, spreadOf, step } from "../../reader/spread";
 import { SHEET_COLORS } from "../../reader/themes";
 import { usePages } from "../../reader/usePages";
 import type { WorkManifest } from "../../types";
@@ -31,6 +31,11 @@ export default function Reader({ manifest }: ReaderProps) {
     const [hover, setHover] = useState<Zone>(0);
     // where a touch on the pages began, until it ends as a swipe or not
     const touchStart = useRef<{ x: number; y: number } | null>(null);
+    // the counter turns into a page number field while editing
+    const [editing, setEditing] = useState(false);
+    const counterRef = useRef<HTMLButtonElement>(null);
+    // set when the field is left from the keyboard, so focus returns to the counter
+    const refocus = useRef(false);
     const [failed, setFailed] = useState(false);
     const fail = useCallback(() => setFailed(true), []);
 
@@ -61,6 +66,8 @@ export default function Reader({ manifest }: ReaderProps) {
 
     useEffect(() => {
         function onKey(e: KeyboardEvent) {
+            // arrows move the caret in the page number field
+            if (e.target instanceof HTMLInputElement) return;
             const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
             if (dir !== 0) setPage((p) => step(p, count, twoUp, dir));
         }
@@ -68,8 +75,15 @@ export default function Reader({ manifest }: ReaderProps) {
         return () => window.removeEventListener("keydown", onKey);
     }, [count, twoUp]);
 
+    useEffect(() => {
+        if (editing || !refocus.current) return;
+        refocus.current = false;
+        counterRef.current?.focus();
+    }, [editing]);
+
     const size = room && fitPage(room.width, room.height, manifest.pageSize, twoUp);
     const colors = SHEET_COLORS[theme];
+    const shown = first === last ? `${first}` : `${first}–${last}`;
     // the directions there is a page to turn to
     const dirs = ([-1, 1] as const).filter((dir) => (dir === -1 ? first > 1 : last < count));
     // an empty page's width keeps a lone page on its side of the spine
@@ -160,7 +174,37 @@ export default function Reader({ manifest }: ReaderProps) {
                             <button aria-label={ui.reader.prev} disabled={first === 1} onClick={() => turn(-1)} className="text-f-lg hover:text-c-neon disabled:opacity-30 disabled:hover:text-c-muted">
                                 ‹
                             </button>
-                            <span className="tabular-nums">{first === last ? first : `${first}–${last}`} / {count}</span>
+                            {editing ? (
+                                // Enter and leaving the field jump; Esc puts the
+                                // current page back first, so its jump stays put
+                                <span className="tabular-nums">
+                                    <input
+                                        autoFocus
+                                        inputMode="numeric"
+                                        aria-label={ui.reader.pageNumber}
+                                        defaultValue={first}
+                                        onFocus={(e) => e.currentTarget.select()}
+                                        onKeyDown={(e) => {
+                                            if (e.key !== "Enter" && e.key !== "Escape") return;
+                                            if (e.key === "Escape") e.currentTarget.value = String(first);
+                                            refocus.current = true;
+                                            e.currentTarget.blur();
+                                        }}
+                                        onBlur={(e) => {
+                                            const target = parsePage(e.currentTarget.value, count);
+                                            if (target) setPage(target);
+                                            setEditing(false);
+                                        }}
+                                        className="bg-transparent border-b border-c-neon text-center text-c-text focus:outline-none"
+                                        style={{ width: `${String(count).length + 1}ch` }}
+                                    />
+                                    {" "}/ {count}
+                                </span>
+                            ) : (
+                                <button ref={counterRef} aria-label={ui.reader.jump(shown, count)} onClick={() => setEditing(true)} className="tabular-nums hover:text-c-neon">
+                                    {shown} / {count}
+                                </button>
+                            )}
                             <button aria-label={ui.reader.next} disabled={last === count} onClick={() => turn(1)} className="text-f-lg hover:text-c-neon disabled:opacity-30 disabled:hover:text-c-muted">
                                 ›
                             </button>
