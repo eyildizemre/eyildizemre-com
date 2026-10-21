@@ -40,3 +40,18 @@ export interface Contributions {
     total: number;
     weeks: { contributionDays: ContributionDay[] }[];
 }
+
+// GET /api/works/:slug/manifest
+export type WorkKind = "şiir" | "öykü";
+
+export interface WorkManifest {
+    slug: string;
+    title: string;
+    kind: WorkKind;
+    preface: string | null;
+    pageCount: number;
+    // PDF points; every page of a work has the same size
+    pageSize: { width: number; height: number };
+    // pages[0] is page 1
+    pages: string[];
+}

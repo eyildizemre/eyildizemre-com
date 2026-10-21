@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:functions": "wrangler pages dev dist --port 8788 --binding ORIGIN_URL=http://127.0.0.1:8790",
+    "origin": "python3 -m http.server 8790 --bind 127.0.0.1 --directory .origin",
     "build": "tsc && tsc -p functions && vite build",
     "lint": "eslint .",
     "preview": "vite preview"
