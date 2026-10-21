@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import { usePreferences } from "../../context/PreferencesContext";
 import { useUI } from "../../i18n/ui";
-import { fitPage, isTwoUp, zoneAt, type Zone } from "../../reader/layout";
+import { fitPage, isTwoUp, swipeDir, zoneAt, type Zone } from "../../reader/layout";
 import { guardSelection } from "../../reader/selection";
 import { spreadOf, step } from "../../reader/spread";
 import { SHEET_COLORS } from "../../reader/themes";
@@ -29,6 +29,8 @@ export default function Reader({ manifest }: ReaderProps) {
     const [page, setPage] = useState(1);
     // the side zone under the mouse, for the arrows beside the pages
     const [hover, setHover] = useState<Zone>(0);
+    // where a touch on the pages began, until it ends as a swipe or not
+    const touchStart = useRef<{ x: number; y: number } | null>(null);
     const [failed, setFailed] = useState(false);
     const fail = useCallback(() => setFailed(true), []);
 
@@ -80,6 +82,24 @@ export default function Reader({ manifest }: ReaderProps) {
         setHover(zoneAt(e.clientX - rect.left, rect.width));
     }
 
+    // Touch only: a mouse drag over the pages selects text. The browser keeps
+    // vertical scrolling and pinch zoom (touch-action) and cancels the touch
+    // when it takes it over, so only sideways moves reach the end here.
+    function onFramePointerDown(e: PointerEvent<HTMLElement>) {
+        touchStart.current = e.pointerType === "mouse" ? null : { x: e.clientX, y: e.clientY };
+    }
+
+    function onFramePointerUp(e: PointerEvent<HTMLElement>) {
+        const start = touchStart.current;
+        touchStart.current = null;
+        if (!start) return;
+        // a passage selected on the pages keeps them still until it is cleared
+        const selection = window.getSelection();
+        if (selection && !selection.isCollapsed && e.currentTarget.contains(selection.anchorNode)) return;
+        const dir = swipeDir(e.clientX - start.x, e.clientY - start.y);
+        if (dir !== 0) turn(dir);
+    }
+
     return (
         <div translate="no" role="region" aria-label={ui.reader.region} className="px-3 sm:px-16 pt-6">
             <div ref={boxRef} className="flex flex-col items-center">
@@ -90,7 +110,7 @@ export default function Reader({ manifest }: ReaderProps) {
                         <div className="flex">
                             {spread.lone === "right" && blank}
                             <div
-                                className="relative flex"
+                                className="relative flex touch-pan-y touch-pinch-zoom"
                                 style={{
                                     background: colors.bg,
                                     boxShadow: `0 0 0 1px ${colors.edge}, 0 8px 24px -12px var(--color-overlay)`,
@@ -98,6 +118,9 @@ export default function Reader({ manifest }: ReaderProps) {
                                 } as CSSProperties}
                                 onMouseMove={onFrameMouseMove}
                                 onMouseLeave={() => setHover(0)}
+                                onPointerDown={onFramePointerDown}
+                                onPointerUp={onFramePointerUp}
+                                onPointerCancel={() => (touchStart.current = null)}
                             >
                                 {spread.pages.map((p) => (
                                     <ReaderPage
@@ -113,7 +136,7 @@ export default function Reader({ manifest }: ReaderProps) {
                                 {spread.pages.length === 2 && (
                                     <span aria-hidden="true" className="absolute inset-y-0 left-1/2 w-px pointer-events-none" style={{ background: colors.edge }} />
                                 )}
-                                {/* mouse only: the control row below turns pages for touch and screen readers */}
+                                {/* mouse only: touch swipes, and the control row below serves screen readers */}
                                 {dirs.map((dir) => (
                                     <button
                                         key={dir}

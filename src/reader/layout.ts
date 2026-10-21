@@ -20,3 +20,13 @@ export function zoneAt(x: number, width: number): Zone {
     if (x > (width * 3) / 4) return 1;
     return 0;
 }
+
+// Shortest sideways travel, in CSS pixels, that counts as a swipe
+const SWIPE_MIN = 50;
+
+// Which way a finger's move by (dx, dy) turns: only a mostly sideways move of
+// at least SWIPE_MIN does, and moving left goes forward, as with paper
+export function swipeDir(dx: number, dy: number): Zone {
+    if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) <= Math.abs(dy)) return 0;
+    return dx < 0 ? 1 : -1;
+}

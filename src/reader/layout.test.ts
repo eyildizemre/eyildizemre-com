@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { fitPage, isTwoUp, zoneAt } from "./layout";
+import { fitPage, isTwoUp, swipeDir, zoneAt } from "./layout";
 
 const page = { width: 354, height: 581 };
 
@@ -33,4 +33,11 @@ test("the outer quarters turn, the middle half does not", () => {
     expect(zoneAt(100, 400)).toBe(0);
     expect(zoneAt(300, 400)).toBe(0);
     expect(zoneAt(301, 400)).toBe(1);
+});
+
+test("a sideways swipe turns one way, anything else not at all", () => {
+    expect(swipeDir(-80, 10)).toBe(1);
+    expect(swipeDir(80, -10)).toBe(-1);
+    expect(swipeDir(-30, 0)).toBe(0);
+    expect(swipeDir(-60, 70)).toBe(0);
 });
