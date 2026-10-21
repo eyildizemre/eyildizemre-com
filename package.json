@@ -9,9 +9,11 @@
     "origin": "python3 -m http.server 8790 --bind 127.0.0.1 --directory .origin",
     "build": "tsc && tsc -p functions && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run"
   },
   "dependencies": {
+    "pdfjs-dist": "^6.4.299",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "react-markdown": "^10.1.0",
@@ -35,6 +37,7 @@
     "typescript": "~6.0",
     "typescript-eslint": "^8.71.2",
     "vite": "^8.0.12",
+    "vitest": "^5.0.5",
     "wrangler": "^4.95.0"
   }
 }

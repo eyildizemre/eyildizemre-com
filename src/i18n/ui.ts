@@ -36,6 +36,13 @@ const tr = {
     codedetail: {
         placeholder: "GitHub'dan veri çekilemiyor. Doğrudan GitHub'da görüntüleyebilirsiniz.",
     },
+    reader: {
+        region: "Okuyucu",
+        page: (n: number) => `Sayfa ${n}`,
+        prev: "Önceki sayfa",
+        next: "Sonraki sayfa",
+        error: "Bir sorun oluştu",
+    },
     notFound: {
         message: "Buralar hâlen dutluk anlaşılan...\nEn iyisi geri dön.",
         home: "← ana sayfa",
@@ -92,6 +99,13 @@ const en: UIStrings = {
     },
     codedetail: {
         placeholder: "Can't fetch data from GitHub. You can view it in GitHub.",
+    },
+    reader: {
+        region: "Reader",
+        page: (n: number) => `Page ${n}`,
+        prev: "Previous page",
+        next: "Next page",
+        error: "Something went wrong",
     },
     notFound: {
         message: "Looks like nothing's been built here yet...\nBest to head back.",
