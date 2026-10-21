@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import { usePreferences } from "../../context/PreferencesContext";
 import { useUI } from "../../i18n/ui";
-import { fitPage, isTwoUp, swipeDir, zoneAt, type Zone } from "../../reader/layout";
+import { fitPage, isDoubleTap, isTap, isTwoUp, swipeDir, zoneAt, type Tap, type Zone } from "../../reader/layout";
 import { loadPage, savePage } from "../../reader/position";
 import { guardSelection } from "../../reader/selection";
 import { parsePage, spreadOf, step } from "../../reader/spread";
@@ -30,8 +30,14 @@ export default function Reader({ manifest }: ReaderProps) {
     const [page, setPage] = useState(() => loadPage(manifest.slug, count));
     // the side zone under the mouse, for the arrows beside the pages
     const [hover, setHover] = useState<Zone>(0);
-    // where a touch on the pages began, until it ends as a swipe or not
+    // where a touch on the pages began, until it ends as a tap, a swipe or neither
     const touchStart = useRef<{ x: number; y: number } | null>(null);
+    // the last tap, waiting for a second one to make a double tap
+    const lastTap = useRef<Tap | null>(null);
+    // what last pressed the pages: touch makes its own double taps, so the browser's double click is skipped
+    const pointerType = useRef("");
+    // focus mode: the rest of the page fades out around the reader
+    const [focus, setFocus] = useState(false);
     // the counter turns into a page number field while editing
     const [editing, setEditing] = useState(false);
     const counterRef = useRef<HTMLButtonElement>(null);
@@ -79,6 +85,21 @@ export default function Reader({ manifest }: ReaderProps) {
     useEffect(() => savePage(manifest.slug, page), [manifest.slug, page]);
 
     useEffect(() => {
+        if (!focus) return;
+        const root = document.documentElement;
+        root.setAttribute("data-focus", "");
+        function onKey(e: KeyboardEvent) {
+            // Esc in the page number field only closes the field
+            if (e.key === "Escape" && !(e.target instanceof HTMLInputElement)) setFocus(false);
+        }
+        window.addEventListener("keydown", onKey);
+        return () => {
+            root.removeAttribute("data-focus");
+            window.removeEventListener("keydown", onKey);
+        };
+    }, [focus]);
+
+    useEffect(() => {
         if (editing || !refocus.current) return;
         refocus.current = false;
         counterRef.current?.focus();
@@ -99,10 +120,26 @@ export default function Reader({ manifest }: ReaderProps) {
         setHover(zoneAt(e.clientX - rect.left, rect.width));
     }
 
+    // Focus mode toggles only from the middle zone; the outer quarters belong to turning
+    function inMiddle(e: MouseEvent<HTMLElement>) {
+        const rect = e.currentTarget.getBoundingClientRect();
+        return zoneAt(e.clientX - rect.left, rect.width) === 0;
+    }
+
+    // the second press of a double click would select a word there
+    function onFrameMouseDown(e: MouseEvent<HTMLElement>) {
+        if (e.detail > 1 && inMiddle(e)) e.preventDefault();
+    }
+
+    function onFrameDoubleClick(e: MouseEvent<HTMLElement>) {
+        if (pointerType.current !== "touch" && inMiddle(e)) setFocus((f) => !f);
+    }
+
     // Touch only: a mouse drag over the pages selects text. The browser keeps
     // vertical scrolling and pinch zoom (touch-action) and cancels the touch
-    // when it takes it over, so only sideways moves reach the end here.
+    // when it takes it over, so only taps and sideways moves reach the end here.
     function onFramePointerDown(e: PointerEvent<HTMLElement>) {
+        pointerType.current = e.pointerType;
         touchStart.current = e.pointerType === "mouse" ? null : { x: e.clientX, y: e.clientY };
     }
 
@@ -110,10 +147,18 @@ export default function Reader({ manifest }: ReaderProps) {
         const start = touchStart.current;
         touchStart.current = null;
         if (!start) return;
+        const [dx, dy] = [e.clientX - start.x, e.clientY - start.y];
+        if (isTap(dx, dy)) {
+            const tap = { x: e.clientX, y: e.clientY, time: e.timeStamp };
+            const double = isDoubleTap(lastTap.current, tap);
+            lastTap.current = double ? null : tap;
+            if (double && inMiddle(e)) setFocus((f) => !f);
+            return;
+        }
         // a passage selected on the pages keeps them still until it is cleared
         const selection = window.getSelection();
         if (selection && !selection.isCollapsed && e.currentTarget.contains(selection.anchorNode)) return;
-        const dir = swipeDir(e.clientX - start.x, e.clientY - start.y);
+        const dir = swipeDir(dx, dy);
         if (dir !== 0) turn(dir);
     }
 
@@ -135,6 +180,8 @@ export default function Reader({ manifest }: ReaderProps) {
                                 } as CSSProperties}
                                 onMouseMove={onFrameMouseMove}
                                 onMouseLeave={() => setHover(0)}
+                                onMouseDown={onFrameMouseDown}
+                                onDoubleClick={onFrameDoubleClick}
                                 onPointerDown={onFramePointerDown}
                                 onPointerUp={onFramePointerUp}
                                 onPointerCancel={() => (touchStart.current = null)}

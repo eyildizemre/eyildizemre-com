@@ -30,3 +30,25 @@ export function swipeDir(dx: number, dy: number): Zone {
     if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) <= Math.abs(dy)) return 0;
     return dx < 0 ? 1 : -1;
 }
+
+// A touch that moves less than this, in CSS pixels, is a tap
+const TAP_SLOP = 10;
+// Longest pause, in ms, and farthest distance, in CSS pixels, between the two taps of a double tap
+const DOUBLE_TAP_MS = 300;
+const DOUBLE_TAP_PX = 40;
+
+export interface Tap {
+    x: number;
+    y: number;
+    time: number;
+}
+
+export function isTap(dx: number, dy: number): boolean {
+    return Math.hypot(dx, dy) < TAP_SLOP;
+}
+
+export function isDoubleTap(first: Tap | null, second: Tap): boolean {
+    return first !== null
+        && second.time - first.time <= DOUBLE_TAP_MS
+        && Math.hypot(second.x - first.x, second.y - first.y) <= DOUBLE_TAP_PX;
+}

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { fitPage, isTwoUp, swipeDir, zoneAt } from "./layout";
+import { fitPage, isDoubleTap, isTap, isTwoUp, swipeDir, zoneAt } from "./layout";
 
 const page = { width: 354, height: 581 };
 
@@ -40,4 +40,17 @@ test("a sideways swipe turns one way, anything else not at all", () => {
     expect(swipeDir(80, -10)).toBe(-1);
     expect(swipeDir(-30, 0)).toBe(0);
     expect(swipeDir(-60, 70)).toBe(0);
+});
+
+test("a touch that barely moves is a tap", () => {
+    expect(isTap(3, -4)).toBe(true);
+    expect(isTap(12, 0)).toBe(false);
+});
+
+test("two quick taps in one spot make a double tap", () => {
+    const first = { x: 100, y: 200, time: 1000 };
+    expect(isDoubleTap(first, { x: 110, y: 205, time: 1250 })).toBe(true);
+    expect(isDoubleTap(first, { x: 110, y: 205, time: 1400 })).toBe(false);
+    expect(isDoubleTap(first, { x: 200, y: 200, time: 1100 })).toBe(false);
+    expect(isDoubleTap(null, first)).toBe(false);
 });

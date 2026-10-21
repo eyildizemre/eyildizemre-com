@@ -188,3 +188,23 @@ a {
 .textLayer.selecting .endOfContent {
   top: 0;
 }
+
+/* === Reader focus mode ===
+   While the reader sets data-focus on <html>, everything marked .focus-dim
+   fades out slowly, like motion-sensor lamps going dark. It lights up again
+   while pointed at or holding keyboard focus, so nothing becomes unreachable.
+   Backgrounds and borders go quickly instead: in the dark theme they sit only
+   a few shades off the page, and a slow fade steps visibly through them. */
+.focus-dim {
+  transition: opacity 1.2s ease, background-color 0.3s, border-color 0.3s;
+}
+
+[data-focus] .focus-dim:not(:hover, :focus-within) {
+  opacity: 0.06;
+  background-color: transparent;
+  border-color: transparent;
+}
+
+[data-focus] .focus-dim:is(:hover, :focus-within) {
+  transition-duration: 220ms;
+}

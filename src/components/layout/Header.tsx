@@ -29,7 +29,7 @@ export function Header({ onToggleSidebar, isSidebarOpen }: HeaderProps) {
         }`;
 
     return (
-        <header className="relative flex items-center justify-between h-16 pl-10 pr-8 bg-c-surface border-b border-c-border">
+        <header className="relative focus-dim flex items-center justify-between h-16 pl-10 pr-8 bg-c-surface border-b border-c-border">
 
             <Link to="/" className="text-f-lg tracking-[0.04em] text-c-text">
                 e<span className="text-c-neon">y</span>
