@@ -1,7 +1,8 @@
 import { useState, useEffect, lazy, Suspense } from "react";
 import { useParams } from "react-router-dom";
 import { useUI } from "../i18n/ui";
-import { works } from "../data/works";
+import { useWorks } from "../hooks/useWorks";
+import MessagePage from "../components/ui/MessagePage";
 import NotFound from "./NotFound";
 
 const Markdown = lazy(() => import("../components/ui/Markdown"));
@@ -13,9 +14,10 @@ export default function CodeDetail() {
     const [readme, setReadme] = useState<string | null>(null);
     const [failed, setFailed] = useState(false);
     const ui = useUI();
+    const works = useWorks();
 
-    // Same allowlist as the Code page: only repos listed in works.js have a detail page
-    const isListed = works.some((work) => work.type === "github" && work.slug === slug);
+    // Same allowlist as the Code page: only repos listed in works.json have a detail page
+    const isListed = Array.isArray(works) && works.some((work) => work.type === "github" && work.slug === slug);
 
     useEffect(() => {
         if (!isListed) return;
@@ -41,6 +43,9 @@ export default function CodeDetail() {
         return () => { ignore = true; };
     }, [slug, isListed]);
 
+    // Whether the repo is listed isn't known until the list arrives
+    if (works === "loading") return null;
+    if (works === "unavailable") return <MessagePage message={ui.content.unavailable} />;
     if (!isListed) return <NotFound />;
 
     return (

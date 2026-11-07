@@ -2,7 +2,7 @@
 // It works on the server-side (Workers runtime); token does not pass to browser
 // To test it locally: `npx wrangler pages dev` — npm run dev (Vite) won't work for this.
 
-import { works } from "../../src/data/works";
+import { CONTENT_ORIGIN, parseWorks } from "../../src/data/works";
 import type { Repo } from "../../src/types";
 
 interface Env {
@@ -24,15 +24,19 @@ const OWNER = "eyildizemre";
 export const onRequestGet: PagesFunction<Env> = async (context) => {
     const token = context.env.GITHUB_TOKEN;
 
-    // Allowlist: only fetch the ones there are in works.js
-    const slugs = works.filter((work) => work.type === "github").map((work) => work.slug);
-
     // Promise.all is used to run all the per-repo fetches in parallel and gather
     // their results into one array — a sequential for-await loop would work too, just slower.
-    // One failed repo fails the whole response: the client then falls back to works.js
+    // One failed repo fails the whole response: the client then falls back to works.json
     // for every card instead of rendering some of them with empty fields.
     let repos: Repo[];
     try {
+        // Allowlist: only the GitHub projects listed in the site's works.json
+        const list = await fetch(`${CONTENT_ORIGIN}/works.json`);
+        if (!list.ok) throw new Error(`works.json: HTTP ${list.status}`);
+        const works = parseWorks(await list.json());
+        if (!works) throw new Error("works.json is not a list of works");
+        const slugs = works.filter((work) => work.type === "github").map((work) => work.slug);
+
         repos = await Promise.all(
             slugs.map(async (slug): Promise<Repo> => {
                 const res = await fetch(`https://api.github.com/repos/${OWNER}/${slug}`, {
@@ -59,7 +63,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
             })
         );
     } catch {
-        return new Response(JSON.stringify({ error: "GitHub request failed" }), {
+        return new Response(JSON.stringify({ error: "Repo data unavailable" }), {
             status: 502,
             headers: { "Content-Type": "application/json" },
         });

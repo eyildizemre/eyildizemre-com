@@ -36,6 +36,9 @@ const tr = {
     codedetail: {
         placeholder: "GitHub'dan veri çekilemiyor. Doğrudan GitHub'da görüntüleyebilirsiniz.",
     },
+    content: {
+        unavailable: "Şu an yüklenemedi. Biraz sonra tekrar dene.",
+    },
     reader: {
         region: "Okuyucu",
         page: (n: number) => `Sayfa ${n}`,
@@ -106,6 +109,9 @@ const en: UIStrings = {
     },
     codedetail: {
         placeholder: "Can't fetch data from GitHub. You can view it in GitHub.",
+    },
+    content: {
+        unavailable: "Couldn't load this right now. Please try again later.",
     },
     reader: {
         region: "Reader",

@@ -1,10 +1,11 @@
 import { useState, useEffect, useMemo } from "react";
-import { works } from "../data/works";
+import { useWorks } from "../hooks/useWorks";
 import { useUI } from "../i18n/ui";
 import { CodeCard, type CodeCardProps } from "../components/code/CodeCard";
-import type { Repo } from "../types";
+import Note from "../components/ui/Note";
+import type { Repo, Work } from "../types";
 
-const staticRepos: CodeCardProps[] = works.filter((w) => w.type === "github").map((w) => ({
+const staticRepos = (works: Work[]): CodeCardProps[] => works.filter((w) => w.type === "github").map((w) => ({
     slug: w.slug,
     description: w.description.en, // stands in for GitHub's About text, which is English-only
     htmlUrl: w.links.github,
@@ -12,8 +13,9 @@ const staticRepos: CodeCardProps[] = works.filter((w) => w.type === "github").ma
 
 export default function Code() {
     const ui = useUI();
-    const [repos, setRepos] = useState<CodeCardProps[]>(staticRepos);
-    const [isFallback, setIsFallback] = useState(false);
+    const works = useWorks();
+    const [liveRepos, setLiveRepos] = useState<Repo[] | null>(null);
+    const [liveFailed, setLiveFailed] = useState(false);
     const [activeLang, setActiveLang] = useState<string | null>(null);
 
     useEffect(() => {
@@ -22,14 +24,21 @@ export default function Code() {
                 const res = await fetch("/api/repos");
                 if (!res.ok) throw new Error(`HTTP error. status: ${res.status}`);
                 const data: Repo[] = await res.json();
-                setRepos(data);
+                setLiveRepos(data);
             } catch {
-                setRepos(staticRepos);
-                setIsFallback(true);
+                setLiveFailed(true);
             }
         }
         fetchData();
     }, []);
+
+    // GitHub's data once it arrives; until then, or if it fails, the cards works.json can give
+    const repos = useMemo(
+        () => liveRepos ?? (Array.isArray(works) ? staticRepos(works) : []),
+        [liveRepos, works]
+    );
+    const isFallback = liveFailed && Array.isArray(works);
+    const isUnavailable = liveFailed && works === "unavailable";
 
     // unique languages in the repo set (memoized — recompute only when repos change)
     const languages = useMemo(
@@ -52,11 +61,8 @@ export default function Code() {
 
     return (
         <section className="px-8 sm:px-16 pt-16 pb-20">
-            {isFallback && (
-                <p className="mb-6 text-f-xs tracking-[0.04em] leading-relaxed text-c-muted border-l-2 border-c-neon bg-c-bg-secondary rounded-r px-4 py-3">
-                    {ui.code.fallback}
-                </p>
-            )}
+            {isFallback && <Note className="mb-6">{ui.code.fallback}</Note>}
+            {isUnavailable && <Note className="mb-6">{ui.content.unavailable}</Note>}
 
             {languages.length > 0 && (
                 <div className="flex flex-wrap gap-2 mb-6">

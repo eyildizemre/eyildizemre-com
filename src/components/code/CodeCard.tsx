@@ -26,7 +26,7 @@ function ForkIcon() {
     );
 }
 
-// A live card gets the whole Repo; the works.js fallback has only slug, description and URL
+// A live card gets the whole Repo; the works.json fallback has only slug, description and URL
 export type CodeCardProps = Pick<Repo, "slug"> & Partial<Omit<Repo, "slug">>;
 
 export function CodeCard({ slug, description, language, stars, forks, pushedAt, htmlUrl }: CodeCardProps) {
