@@ -14,6 +14,11 @@ export interface Playlist {
     description: string;
 }
 
+// Bilanço: one playlist per year
+export interface YearPlaylist extends Playlist {
+    year: number;
+}
+
 export interface Work {
     slug: string;
     title: string;

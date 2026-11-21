@@ -1,7 +1,21 @@
 import { useState, useRef, useLayoutEffect } from "react";
-import bilanco from "../../data/bilanco.json";
+import { useBilanco } from "../../hooks/useContent";
+import { embedUrl } from "../../data/playlists";
+import { useUI } from "../../i18n/ui";
+import type { YearPlaylist } from "../../types";
+import Note from "../ui/Note";
 
 export function BilancoTimeline() {
+    const ui = useUI();
+    const bilanco = useBilanco();
+
+    if (bilanco === "loading") return null;
+    if (bilanco === "unavailable") return <Note>{ui.content.unavailable}</Note>;
+    return <Timeline bilanco={bilanco} />;
+}
+
+// Mounted once the years are known, so it can start at the latest one
+function Timeline({ bilanco }: { bilanco: YearPlaylist[] }) {
     const latestYear = Math.max(...bilanco.map((item) => item.year));
     const [selectedYear, setSelectedYear] = useState(latestYear);
     const stripRef = useRef<HTMLDivElement>(null);
@@ -42,7 +56,7 @@ export function BilancoTimeline() {
                     </p>
                     <iframe
                         key={selected.year}
-                        src={selected.url.replace("/playlist/", "/embed/playlist/")}
+                        src={embedUrl(selected)}
                         height="152"
                         title={`Bilanço ${selected.year}`}
                         allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"

@@ -1,4 +1,4 @@
-import { parseNow } from "../data/playlists";
+import { parseBilanco, parseNow } from "../data/playlists";
 import { parseSidebar } from "../data/sidebar";
 import { parseWorks } from "../data/works";
 import { originContent, useOrigin } from "./useOrigin";
@@ -15,3 +15,6 @@ export const useSidebar = () => useOrigin(sidebar);
 
 const now = originContent("now.json", json(parseNow));
 export const useNow = () => useOrigin(now);
+
+const bilanco = originContent("bilanco.json", json(parseBilanco));
+export const useBilanco = () => useOrigin(bilanco);
