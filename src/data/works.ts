@@ -1,8 +1,5 @@
 import type { Work } from "../types";
 
-// The server holding the site's content, behind Cloudflare's cache
-export const CONTENT_ORIGIN = "https://origin.eyildizemre.com";
-
 const isString = (value: unknown): value is string => typeof value === "string";
 
 function isWork(value: unknown): value is Work {

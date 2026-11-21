@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { useWorks } from "../hooks/useWorks";
+import { useWorks } from "../hooks/useContent";
 import { useUI } from "../i18n/ui";
 import { CodeCard, type CodeCardProps } from "../components/code/CodeCard";
 import Note from "../components/ui/Note";

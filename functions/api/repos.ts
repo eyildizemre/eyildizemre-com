@@ -2,7 +2,8 @@
 // It works on the server-side (Workers runtime); token does not pass to browser
 // To test it locally: `npx wrangler pages dev` — npm run dev (Vite) won't work for this.
 
-import { CONTENT_ORIGIN, parseWorks } from "../../src/data/works";
+import { CONTENT_ORIGIN } from "../../src/data/origin";
+import { parseWorks } from "../../src/data/works";
 import type { Repo } from "../../src/types";
 
 interface Env {

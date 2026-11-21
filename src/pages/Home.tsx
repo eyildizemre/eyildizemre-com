@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useWorks } from "../hooks/useWorks";
+import { useWorks } from "../hooks/useContent";
 import { useUI } from "../i18n/ui";
 import { usePreferences } from "../context/PreferencesContext";
 import { BilancoTimeline } from "../components/home/BilancoTimeline";
