@@ -4,6 +4,10 @@ import { CONTENT_ORIGIN } from "../data/origin";
 // In development Vite forwards /origin to the local copy (npm run origin)
 const BASE = import.meta.env.DEV ? "/origin" : CONTENT_ORIGIN;
 
+// A server that accepts the request but never answers would otherwise leave
+// the page empty; past this, the request counts as failed
+const TIMEOUT_MS = 8000;
+
 export type OriginState<T> = T | "loading" | "unavailable";
 
 // One file on the origin server
@@ -43,7 +47,7 @@ export function originContent<T>(path: string, parse: (text: string) => T | null
     // The origin's content, else the last good copy, else null
     async function fetchContent(): Promise<T | null> {
         try {
-            const res = await fetch(`${BASE}/${path}`);
+            const res = await fetch(`${BASE}/${path}`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const text = await res.text();
             const content = parse(text);

@@ -67,3 +67,16 @@ test("one request per page load, and a failure is retried", async () => {
     expect(await content.load()).toEqual([1]);
     expect(fetch).toHaveBeenCalledTimes(1);
 });
+
+test("a server that never answers counts as a failure", async () => {
+    respond("[1]");
+    await fresh().load();
+    const timeout = new AbortController();
+    vi.spyOn(AbortSignal, "timeout").mockReturnValue(timeout.signal);
+    vi.stubGlobal("fetch", vi.fn((_url: string, init: RequestInit) => new Promise((_, reject) => {
+        init.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+    })));
+    const pending = fresh().load();
+    timeout.abort(new DOMException("timed out", "TimeoutError"));
+    expect(await pending).toEqual([1]);
+});
