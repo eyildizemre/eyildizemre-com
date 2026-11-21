@@ -1,4 +1,5 @@
 import type { Lang } from "../types";
+import { parseHome } from "../data/home";
 import { parseBilanco, parseNow } from "../data/playlists";
 import { parseSidebar } from "../data/sidebar";
 import { parseWorks } from "../data/works";
@@ -8,6 +9,9 @@ import { originContent, useOrigin, type OriginContent } from "./useOrigin";
 
 const json = <T>(check: (data: unknown) => T | null) => (text: string) => check(JSON.parse(text));
 const markdown = (text: string) => (text.trim() === "" ? null : text);
+
+const home = originContent("home.json", json(parseHome));
+export const useHome = () => useOrigin(home);
 
 const works = originContent("works.json", json(parseWorks));
 export const useWorks = () => useOrigin(works);

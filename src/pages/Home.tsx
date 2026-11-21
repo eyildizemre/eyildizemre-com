@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useWorks } from "../hooks/useContent";
+import { useHome, useWorks } from "../hooks/useContent";
 import { useUI } from "../i18n/ui";
 import { usePreferences } from "../context/PreferencesContext";
 import { BilancoTimeline } from "../components/home/BilancoTimeline";
@@ -11,6 +11,7 @@ import Note from "../components/ui/Note";
 export default function Home() {
     const ui = useUI();
     const { lang } = usePreferences();
+    const home = useHome();
     const works = useWorks();
     const list = Array.isArray(works) ? works : null;
 
@@ -72,8 +73,9 @@ export default function Home() {
 
             {/* Hero */}
             <section className="px-8 sm:px-16 pt-24 pb-20 border-t border-c-border">
+                {/* A blank line holds the tagline's place, so the name doesn't move when it arrives */}
                 <p className="text-f-xs tracking-[0.2em] text-c-muted mb-5">
-                    CS STUDENT · BUILDER
+                    {typeof home === "object" ? home.tagline : "\u00a0"}
                 </p>
                 <h1 className="text-[52px] sm:text-[72px] leading-none tracking-[-0.02em] text-c-text font-serif">
                     Emre Yıldız

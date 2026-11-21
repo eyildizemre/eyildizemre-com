@@ -8,6 +8,11 @@ export interface SidebarItem extends Localized {
     children: Localized[];
 }
 
+// Home's hand-edited lines
+export interface HomeContent {
+    tagline: string;
+}
+
 // A Spotify playlist with a line about it, shown on Home
 export interface Playlist {
     url: string;
