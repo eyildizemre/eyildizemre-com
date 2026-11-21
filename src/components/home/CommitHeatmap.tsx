@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { usePreferences } from "../../context/PreferencesContext";
 import { useUI } from "../../i18n/ui";
 import type { Contributions } from "../../types";
+import Note from "../ui/Note";
 
 // Each theme sets its own opacity ramp in index.css (--heat-0…3)
 const SHADES = [
@@ -47,9 +48,7 @@ export default function CommitHeatmap() {
         return (
             <section className="px-8 sm:px-16 py-14 border-t border-c-border">
                 <p className="text-f-xs tracking-[0.14em] text-c-muted mb-6">{ui.heatmap.title}</p>
-                <p className="w-fit text-f-xs tracking-[0.04em] leading-relaxed text-c-muted border-l-2 border-c-neon bg-c-bg-secondary rounded-r px-4 py-3">
-                    {ui.heatmap.fallback}
-                </p>
+                <Note>{ui.heatmap.fallback}</Note>
             </section>
         );
     }
