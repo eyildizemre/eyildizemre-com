@@ -1,15 +1,19 @@
 import { lazy, Suspense } from "react";
 import { usePreferences } from "../context/PreferencesContext";
-import aboutTR from "../content/tr/hakkımda.md?raw";
-import aboutEN from "../content/en/about.md?raw";
+import { useAbout } from "../hooks/useContent";
+import { useUI } from "../i18n/ui";
+import MessagePage from "../components/ui/MessagePage";
 
 const Markdown = lazy(() => import("../components/ui/Markdown"));
 
 export default function About() {
     const { lang } = usePreferences();
-
-    const content = lang === "tr" ? aboutTR : aboutEN;
+    const ui = useUI();
+    const content = useAbout(lang);
     const fileName = lang === "tr" ? "hakkımda.md" : "about.md";
+
+    if (content === "loading") return null;
+    if (content === "unavailable") return <MessagePage message={ui.content.unavailable} />;
 
     return (
         <section className="px-8 sm:px-16 pt-16 pb-20">
