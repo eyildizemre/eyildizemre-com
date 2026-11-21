@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { useWorks } from "../hooks/useContent";
 import { useUI } from "../i18n/ui";
 import { CodeCard, type CodeCardProps } from "../components/code/CodeCard";
+import MessagePage from "../components/ui/MessagePage";
 import Note from "../components/ui/Note";
 import type { Repo, Work } from "../types";
 
@@ -59,10 +60,12 @@ export default function Code() {
                 : "text-c-muted border-c-border hover:text-c-neon hover:border-c-neon"
         }`;
 
+    // Neither GitHub's data nor the list: nothing to show, as on Works
+    if (isUnavailable) return <MessagePage message={ui.content.unavailable} />;
+
     return (
         <section className="px-8 sm:px-16 pt-16 pb-20">
             {isFallback && <Note className="mb-6">{ui.code.fallback}</Note>}
-            {isUnavailable && <Note className="mb-6">{ui.content.unavailable}</Note>}
 
             {languages.length > 0 && (
                 <div className="flex flex-wrap gap-2 mb-6">
