@@ -1,3 +1,4 @@
+import { parseSidebar } from "../data/sidebar";
 import { parseWorks } from "../data/works";
 import { originContent, useOrigin } from "./useOrigin";
 
@@ -7,3 +8,6 @@ const json = <T>(check: (data: unknown) => T | null) => (text: string) => check(
 
 const works = originContent("works.json", json(parseWorks));
 export const useWorks = () => useOrigin(works);
+
+const sidebar = originContent("sidebar.json", json(parseSidebar));
+export const useSidebar = () => useOrigin(sidebar);

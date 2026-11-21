@@ -2,6 +2,12 @@ export type Lang = "tr" | "en";
 
 export type Localized = Record<Lang, string>;
 
+// A section of the sidebar menu, its children listed when it's opened
+export interface SidebarItem extends Localized {
+    key: string;
+    children: Localized[];
+}
+
 export interface Work {
     slug: string;
     title: string;

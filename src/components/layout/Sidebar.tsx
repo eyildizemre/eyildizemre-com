@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { NavLink, type NavLinkRenderProps } from "react-router-dom";
 import { usePreferences } from "../../context/PreferencesContext";
 import { useUI } from "../../i18n/ui";
-import sidebarItems from "../../data/sidebarItems.json";
+import { useSidebar } from "../../hooks/useContent";
+import Note from "../ui/Note";
 
 interface SidebarProps {
     isSidebarOpen: boolean;
@@ -13,6 +14,7 @@ export function Sidebar({ isSidebarOpen, onClose }: SidebarProps) {
     const [expanded, setExpanded] = useState<string | null>(null);
     const { lang, setLang, fontSize, setFontSize, theme, setTheme } = usePreferences();
     const ui = useUI();
+    const items = useSidebar();
 
     useEffect(() => {
         if (!isSidebarOpen) return;
@@ -53,7 +55,8 @@ export function Sidebar({ isSidebarOpen, onClose }: SidebarProps) {
             </nav>
 
             <nav aria-label={ui.aria.discoverMenu} className="flex-1 py-4 overflow-y-auto">
-                {sidebarItems.map((item) => {
+                {items === "unavailable" && <Note className="mx-7">{ui.content.unavailable}</Note>}
+                {Array.isArray(items) && items.map((item) => {
                     const hasChildren = item.children.length > 0;
                     return (
                         <div key={item.key}>
@@ -66,14 +69,14 @@ export function Sidebar({ isSidebarOpen, onClose }: SidebarProps) {
                                             : "text-c-muted border-transparent hover:text-c-neon"
                                     }`}
                                 >
-                                    <span>{item[lang] ?? item.en}</span>
+                                    <span>{item[lang]}</span>
                                     <span className={`text-[9px] transition-transform duration-[200ms] inline-block ${
                                         expanded === item.key ? "rotate-90" : ""
                                     }`}>▶</span>
                                 </button>
                             ) : (
                                 <div className="w-full flex items-center justify-between px-7 py-[9px] text-f-sm tracking-[0.1em] text-c-muted border-l-2 border-transparent">
-                                    <span>{item[lang] ?? item.en}</span>
+                                    <span>{item[lang]}</span>
                                     <span className="shrink-0 text-f-2xs tracking-[0.08em] text-c-muted">{ui.sidebar.soon}</span>
                                 </div>
                             )}
@@ -82,7 +85,7 @@ export function Sidebar({ isSidebarOpen, onClose }: SidebarProps) {
                                 <div className="pl-11 pr-7 pb-1.5">
                                     {item.children.map((child) => (
                                         <div key={child.tr} className="flex items-center justify-between gap-3 py-1 text-f-sm tracking-[0.04em] text-c-muted">
-                                            <span>{child[lang] ?? child.en}</span>
+                                            <span>{child[lang]}</span>
                                             <span className="shrink-0 text-f-2xs tracking-[0.08em] text-c-muted">{ui.sidebar.soon}</span>
                                         </div>
                                     ))}
