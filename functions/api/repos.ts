@@ -3,7 +3,8 @@
 // To test it locally: `npx wrangler pages dev` — npm run dev (Vite) won't work for this.
 
 import type { Repo } from "../../src/types";
-import { githubHeaders, githubSlugs, OWNER, type GitHubEnv } from "../lib/github";
+import { githubHeaders, OWNER, type GitHubEnv } from "../lib/github";
+import { listedSlugs } from "../lib/works";
 
 // Only the fields this function reads from GitHub's repo response
 interface GitHubRepo {
@@ -24,7 +25,7 @@ export const onRequestGet: PagesFunction<GitHubEnv> = async (context) => {
     // for every card instead of rendering some of them with empty fields.
     let repos: Repo[];
     try {
-        const slugs = await githubSlugs();
+        const slugs = await listedSlugs("github");
 
         repos = await Promise.all(
             slugs.map(async (slug): Promise<Repo> => {

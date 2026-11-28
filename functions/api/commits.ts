@@ -2,7 +2,8 @@
 // The latest commits across the repos on the Code page, newest first
 
 import type { Commit } from "../../src/types";
-import { githubHeaders, githubSlugs, OWNER, type GitHubEnv } from "../lib/github";
+import { githubHeaders, OWNER, type GitHubEnv } from "../lib/github";
+import { listedSlugs } from "../lib/works";
 
 // Only the fields this function reads from GitHub's commit list
 interface GitHubCommit {
@@ -23,7 +24,7 @@ export const onRequestGet: PagesFunction<GitHubEnv> = async (context) => {
     // so the list never leaves out a repo without saying so
     let commits: Commit[];
     try {
-        const slugs = await githubSlugs();
+        const slugs = await listedSlugs("github");
 
         const perRepo = await Promise.all(
             slugs.map(async (slug): Promise<Commit[]> => {
