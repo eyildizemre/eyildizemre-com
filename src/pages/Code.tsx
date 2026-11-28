@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { useWorks } from "../hooks/useContent";
 import { useUI } from "../i18n/ui";
 import { CodeCard, type CodeCardProps } from "../components/code/CodeCard";
+import CommitHeatmap from "../components/code/CommitHeatmap";
 import MessagePage from "../components/ui/MessagePage";
 import Note from "../components/ui/Note";
 import type { Repo, Work } from "../types";
@@ -86,6 +87,8 @@ export default function Code() {
                     <CodeCard key={repo.slug} {...repo} />
                 ))}
             </div>
+
+            <CommitHeatmap className="mt-16" />
         </section>
     );
 }
