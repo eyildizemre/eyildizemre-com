@@ -7,7 +7,7 @@ export type PageMatch =
     | { kind: "static" }
     | { kind: "detail"; type: Work["type"]; slug: string };
 
-const STATIC_PAGES = new Set(["/", "/works", "/code", "/about"]);
+export const STATIC_PAGES = new Set(["/", "/works", "/code", "/about"]);
 const DETAIL_PAGE = /^\/(works|code)\/([^/]+)$/i;
 
 // Which page a path asks for, or null when it names none. A detail page exists
