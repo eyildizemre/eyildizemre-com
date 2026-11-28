@@ -1,5 +1,16 @@
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { type Components } from "react-markdown";
+import { Link } from "react-router-dom";
 import remarkGfm from "remark-gfm";
+
+// A path on this site goes through the router, so following it doesn't reload the page.
+// Anything else (other sites, "//host" links, mailto:, #anchors) stays a plain link.
+// A markdown link carries only these three: [children](href "title").
+const components: Components = {
+    a: ({ href, title, children }) =>
+        href?.startsWith("/") && !href.startsWith("//")
+            ? <Link to={href} title={title}>{children}</Link>
+            : <a href={href} title={title}>{children}</a>,
+};
 
 // Shared markdown renderer — feeds READMEs now and authored content later.
 // Default export so it lazy-loads cleanly: React.lazy(() => import("../ui/Markdown")).
@@ -10,7 +21,7 @@ import remarkGfm from "remark-gfm";
 export default function Markdown({ children }: { children: string }) {
     return (
         <div className="prose prose-ey max-w-none">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>{children}</ReactMarkdown>
+            <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>{children}</ReactMarkdown>
         </div>
     );
 }
