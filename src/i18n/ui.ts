@@ -6,9 +6,6 @@ const tr = {
     theme: { toSepia: "◐ sepya", toDark: "◑ koyu" },
     sidebar: { menu: "menü", soon: "yakında" },
     home: {
-        total: "proje",
-        completed: "tamamlanmış",
-        active: "yapılmakta",
         currentProjects: "güncel projeler",
     },
     heatmap: {
@@ -80,9 +77,6 @@ const en: UIStrings = {
     theme: { toSepia: "◐ sepia", toDark: "◑ dark" },
     sidebar: { menu: "menu", soon: "soon" },
     home: {
-        total: "projects",
-        completed: "completed",
-        active: "in progress",
         currentProjects: "current projects",
     },
     heatmap: {

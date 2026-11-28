@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useHome, useWorks } from "../hooks/useContent";
+import { useWorks } from "../hooks/useContent";
 import { useUI } from "../i18n/ui";
 import { usePreferences } from "../context/PreferencesContext";
 import { BilancoTimeline } from "../components/home/BilancoTimeline";
@@ -11,15 +11,8 @@ import Note from "../components/ui/Note";
 export default function Home() {
     const ui = useUI();
     const { lang } = usePreferences();
-    const home = useHome();
     const works = useWorks();
-    const list = Array.isArray(works) ? works : null;
-
-    // A dash holds each figure's place until the list arrives
-    const total     = list?.length ?? "–";
-    const completed = list?.filter(w => w.status === "completed").length ?? "–";
-    const active    = list?.filter(w => w.status === "active").length ?? "–";
-    const current   = list?.filter(w => w.current) ?? [];
+    const current = Array.isArray(works) ? works.filter(w => w.current) : [];
 
     return (
         <>
@@ -68,47 +61,6 @@ export default function Home() {
                         )}
                     </div>
 
-                </div>
-            </section>
-
-            {/* Hero */}
-            <section className="px-8 sm:px-16 pt-24 pb-20 border-t border-c-border">
-                {/* A blank line holds the tagline's place, so the name doesn't move when it arrives */}
-                <p className="text-f-xs tracking-[0.2em] text-c-muted mb-5">
-                    {typeof home === "object" ? home.tagline : "\u00a0"}
-                </p>
-                <h1 className="text-[52px] sm:text-[72px] leading-none tracking-[-0.02em] text-c-text font-serif">
-                    Emre Yıldız
-                </h1>
-            </section>
-
-            {/* Stats */}
-            <section className="px-8 sm:px-16 py-14 border-t border-c-border">
-                <div className="flex flex-wrap gap-8 sm:gap-20">
-                    <div>
-                        <p className="text-[40px] sm:text-[48px] leading-none tracking-[-0.02em] text-c-neon tabular-nums">
-                            {total}
-                        </p>
-                        <p className="text-f-xs tracking-[0.1em] uppercase text-c-muted mt-2">
-                            {ui.home.total}
-                        </p>
-                    </div>
-                    <div>
-                        <p className="text-[40px] sm:text-[48px] leading-none tracking-[-0.02em] text-c-neon tabular-nums">
-                            {completed}
-                        </p>
-                        <p className="text-f-xs tracking-[0.1em] uppercase text-c-muted mt-2">
-                            {ui.home.completed}
-                        </p>
-                    </div>
-                    <div>
-                        <p className="text-[40px] sm:text-[48px] leading-none tracking-[-0.02em] text-c-neon tabular-nums">
-                            {active}
-                        </p>
-                        <p className="text-f-xs tracking-[0.1em] uppercase text-c-muted mt-2">
-                            {ui.home.active}
-                        </p>
-                    </div>
                 </div>
             </section>
 
