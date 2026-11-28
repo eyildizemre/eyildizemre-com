@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useWorks } from "../hooks/useContent";
+import { HOME_TITLE, useTitle } from "../hooks/useTitle";
 import { useUI } from "../i18n/ui";
 import { usePreferences } from "../context/PreferencesContext";
 import { BilancoTimeline } from "../components/home/BilancoTimeline";
@@ -9,6 +10,7 @@ import Note from "../components/ui/Note";
 
 export default function Home() {
     const ui = useUI();
+    useTitle(HOME_TITLE);
     const { lang } = usePreferences();
     const works = useWorks();
     const current = Array.isArray(works) ? works.filter(w => w.current) : [];

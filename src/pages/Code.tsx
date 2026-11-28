@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { useWorks } from "../hooks/useContent";
+import { pageTitle, useTitle } from "../hooks/useTitle";
 import { useUI } from "../i18n/ui";
 import { CodeCard, type CodeCardProps } from "../components/code/CodeCard";
 import CommitHeatmap from "../components/code/CommitHeatmap";
@@ -16,6 +17,7 @@ const staticRepos = (works: Work[]): CodeCardProps[] => works.filter((w) => w.ty
 
 export default function Code() {
     const ui = useUI();
+    useTitle(pageTitle(ui.titles.code));
     const works = useWorks();
     const [liveRepos, setLiveRepos] = useState<Repo[] | null>(null);
     const [liveFailed, setLiveFailed] = useState(false);

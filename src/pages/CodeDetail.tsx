@@ -4,6 +4,7 @@ import { useUI } from "../i18n/ui";
 import { useWorks } from "../hooks/useContent";
 import MessagePage from "../components/ui/MessagePage";
 import NotFound from "./NotFound";
+import { pageTitle, useTitle } from "../hooks/useTitle";
 
 const Markdown = lazy(() => import("../components/ui/Markdown"));
 
@@ -18,6 +19,8 @@ export default function CodeDetail() {
 
     // Same allowlist as the Code page: only repos listed in works.json have a detail page
     const isListed = Array.isArray(works) && works.some((work) => work.type === "github" && work.slug === slug);
+    // An unlisted repo shows NotFound, which sets its own title
+    useTitle(isListed && slug ? pageTitle(slug) : null);
 
     useEffect(() => {
         if (!isListed) return;

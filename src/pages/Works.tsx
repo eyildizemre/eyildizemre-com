@@ -1,4 +1,5 @@
 import { useWorks } from "../hooks/useContent";
+import { pageTitle, useTitle } from "../hooks/useTitle";
 import { useUI } from "../i18n/ui";
 import { usePreferences } from "../context/PreferencesContext";
 import { WorkCard } from "../components/works/WorkCard";
@@ -6,6 +7,7 @@ import MessagePage from "../components/ui/MessagePage";
 
 export default function Works() {
     const ui = useUI();
+    useTitle(pageTitle(ui.titles.works));
     const { lang } = usePreferences();
     const works = useWorks();
 

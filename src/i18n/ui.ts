@@ -3,6 +3,8 @@ import type { Lang } from "../types";
 
 const tr = {
     nav: { home: "ana sayfa", works: "projeler", code: "kod", about: "hakkımda" },
+    // The tab's title; nav's lowercase names would run into the site's name there
+    titles: { works: "Projeler", code: "Kod", about: "Hakkımda" },
     theme: { toSepia: "◐ sepya", toDark: "◑ koyu" },
     sidebar: { menu: "menü", soon: "yakında" },
     home: {
@@ -78,6 +80,7 @@ type UIStrings = typeof tr;
 
 const en: UIStrings = {
     nav: { home: "home", works: "works", code: "code", about: "about" },
+    titles: { works: "Works", code: "Code", about: "About" },
     theme: { toSepia: "◐ sepia", toDark: "◑ dark" },
     sidebar: { menu: "menu", soon: "soon" },
     home: {

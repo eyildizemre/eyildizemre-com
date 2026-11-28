@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { usePreferences } from "../context/PreferencesContext";
 import { useAbout } from "../hooks/useContent";
+import { pageTitle, useTitle } from "../hooks/useTitle";
 import { useUI } from "../i18n/ui";
 import MessagePage from "../components/ui/MessagePage";
 
@@ -9,6 +10,7 @@ const Markdown = lazy(() => import("../components/ui/Markdown"));
 export default function About() {
     const { lang } = usePreferences();
     const ui = useUI();
+    useTitle(pageTitle(ui.titles.about));
     const content = useAbout(lang);
     const fileName = lang === "tr" ? "hakkımda.md" : "about.md";
 
