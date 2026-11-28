@@ -1,0 +1,67 @@
+// Cloudflare Pages Function → endpoint: /api/commits
+// The latest commits across the repos on the Code page, newest first
+
+import type { Commit } from "../../src/types";
+import { githubHeaders, githubSlugs, OWNER, type GitHubEnv } from "../lib/github";
+
+// Only the fields this function reads from GitHub's commit list
+interface GitHubCommit {
+    html_url: string;
+    parents: unknown[];
+    commit: {
+        message: string;
+        author: { date: string };
+    };
+}
+
+const COUNT = 5;
+
+export const onRequestGet: PagesFunction<GitHubEnv> = async (context) => {
+    const token = context.env.GITHUB_TOKEN;
+
+    // As in /api/repos, one failed repo fails the whole response,
+    // so the list never leaves out a repo without saying so
+    let commits: Commit[];
+    try {
+        const slugs = await githubSlugs();
+
+        const perRepo = await Promise.all(
+            slugs.map(async (slug): Promise<Commit[]> => {
+                // COUNT from each repo is enough: the merged list can't need more from any one of them
+                const res = await fetch(`https://api.github.com/repos/${OWNER}/${slug}/commits?per_page=${COUNT}`, {
+                    headers: githubHeaders(token),
+                });
+                if (!res.ok) throw new Error(`GitHub responded ${res.status} for ${slug}`);
+
+                const json = await res.json<GitHubCommit[]>();
+
+                return json
+                    .filter((c) => c.parents.length < 2) // a merge commit says nothing about the work
+                    .map((c) => ({
+                        repo: slug,
+                        subject: c.commit.message.split("\n")[0],
+                        // The author date is when the work was done; the committer date moves with every rebase
+                        date: c.commit.author.date,
+                        url: c.html_url,
+                    }));
+            })
+        );
+
+        commits = perRepo
+            .flat()
+            .sort((a, b) => b.date.localeCompare(a.date)) // ISO 8601 in UTC sorts as text
+            .slice(0, COUNT);
+    } catch {
+        return new Response(JSON.stringify({ error: "Commit data unavailable" }), {
+            status: 502,
+            headers: { "Content-Type": "application/json" },
+        });
+    }
+
+    return new Response(JSON.stringify(commits), {
+        headers: {
+            "Content-Type": "application/json",
+            "Cache-Control": "public, max-age=3600",
+        },
+    });
+};

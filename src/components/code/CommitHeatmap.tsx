@@ -16,7 +16,7 @@ const SHADES = [
 // Weeks shown while the data loads, the length of a full year
 const PLACEHOLDER_WEEKS = 53;
 
-export default function CommitHeatmap({ className = "" }: { className?: string }) {
+export default function CommitHeatmap() {
     const [weeks, setWeeks]     = useState<Contributions["weeks"]>([]);
     const [total, setTotal]     = useState(0);
     const [loading, setLoading] = useState(true);
@@ -51,7 +51,7 @@ export default function CommitHeatmap({ className = "" }: { className?: string }
 
     if (error) {
         return (
-            <div className={className}>
+            <div>
                 <div className="mb-4">{title}</div>
                 <Note>{ui.heatmap.fallback}</Note>
             </div>
@@ -101,26 +101,35 @@ export default function CommitHeatmap({ className = "" }: { className?: string }
     const weekday = (date: string) => new Date(date).getUTCDay(); // "YYYY-MM-DD" parses as UTC
 
     return (
-        <div className={className}>
+        <div className="flex flex-col">
             <div className="flex items-baseline justify-between gap-4 mb-4">
                 {title}
                 <p className="text-f-xs tracking-[0.02em] text-c-muted">
-                    {loading ? " " : ui.heatmap.total(total)}
+                    {loading ? "\u00a0" : ui.heatmap.total(total)}
                 </p>
             </div>
 
-            <div className="border border-c-border rounded-lg p-6">
-                {/* The weeks share the width; below 10px a cell stops shrinking and the grid scrolls */}
+            {/* Stretches to the height of the column beside it, the grid centered in any extra height */}
+            <div className="flex-1 flex flex-col justify-center border border-c-border rounded-lg p-6">
+                {/* The weeks share the width; below 10px a cell stops shrinking and the grid scrolls.
+                    The min width is that smallest grid, spelled out: a sticky label can't leave its grid,
+                    so a grid only as wide as the box would carry the labels off after one screen.
+                    3rem is room for the day names. */}
                 <div ref={scrollRef} className="overflow-x-auto">
                     <div
-                        className="grid gap-[3px] lg:gap-1"
-                        style={{ gridTemplateColumns: `auto repeat(${columns}, minmax(10px, 1fr))` }}
+                        className="grid [--gap:3px] lg:[--gap:4px] gap-[var(--gap)]"
+                        style={{
+                            gridTemplateColumns: `auto repeat(${columns}, minmax(10px, 1fr))`,
+                            minWidth: `calc(3rem + ${columns} * (10px + var(--gap)))`,
+                        }}
                     >
                         {ui.heatmap.days.map((label, i) => (
                             <span
                                 key={i}
                                 style={{ gridColumn: 1, gridRow: i + 2 }}
-                                className="sticky left-0 z-10 self-center bg-c-bg pr-2 text-f-2xs leading-none text-c-muted"
+                                // Fills its row, label or not, and the shadow covers the gap after it,
+                                // so no cell shows past the labels while the grid scrolls
+                                className="sticky left-0 z-10 flex items-center bg-c-bg shadow-[4px_0_0_var(--color-bg)] pr-2 text-f-2xs leading-none text-c-muted"
                             >
                                 {label}
                             </span>
@@ -129,7 +138,7 @@ export default function CommitHeatmap({ className = "" }: { className?: string }
                         {loading
                             ? [
                                 // Holds the month row's height, so the grid doesn't move when the names arrive
-                                <span key="month" style={{ gridColumn: 2, gridRow: 1 }} className="pb-1 text-f-2xs leading-none">{" "}</span>,
+                                <span key="month" style={{ gridColumn: 2, gridRow: 1 }} className="pb-1 text-f-2xs leading-none">{"\u00a0"}</span>,
                                 ...Array.from({ length: PLACEHOLDER_WEEKS * 7 }).map((_, i) => (
                                     <div
                                         key={i}
@@ -142,7 +151,8 @@ export default function CommitHeatmap({ className = "" }: { className?: string }
                                 <span
                                     key={`month-${wi}`}
                                     style={{ gridColumn: wi + 2, gridRow: 1 }}
-                                    className="pb-1 text-f-2xs leading-none whitespace-nowrap text-c-muted"
+                                    // No width of its own, so a name can't widen its week's column
+                                    className="w-0 pb-1 text-f-2xs leading-none whitespace-nowrap text-c-muted"
                                 >
                                     {monthLabel(wi)}
                                 </span>,

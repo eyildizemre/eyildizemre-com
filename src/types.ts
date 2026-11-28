@@ -47,6 +47,14 @@ export interface Repo {
     htmlUrl: string;
 }
 
+// GET /api/commits
+export interface Commit {
+    repo: string;
+    subject: string;
+    date: string;
+    url: string;
+}
+
 // GET /api/contributions
 export interface ContributionDay {
     contributionCount: number;

@@ -18,6 +18,10 @@ const tr = {
         tooltipSome: (date: string, n: number) => `${date} tarihinde ${n} katkı`,
         fallback: "Heatmap'i getirmeye çalışıyoruz ama gelmiyor...",
     },
+    commits: {
+        title: "SON COMMIT'LER",
+        fallback: "Son commit'leri getirmeye çalışıyoruz ama gelmiyorlar...",
+    },
     aria: {
         sidebar: "Kenar menüsü",
         mobileNav: "Mobil navigasyon",
@@ -88,6 +92,10 @@ const en: UIStrings = {
         tooltipNone: (date) => `No contributions on ${date}`,
         tooltipSome: (date, n) => `${n} contribution${n !== 1 ? "s" : ""} on ${date}`,
         fallback: "We're trying to fetch the heatmap, but it won't come...",
+    },
+    commits: {
+        title: "RECENT COMMITS",
+        fallback: "We're trying to fetch the recent commits, but they won't come...",
     },
     aria: {
         sidebar: "Sidebar",

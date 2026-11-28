@@ -3,6 +3,7 @@ import { useWorks } from "../hooks/useContent";
 import { useUI } from "../i18n/ui";
 import { CodeCard, type CodeCardProps } from "../components/code/CodeCard";
 import CommitHeatmap from "../components/code/CommitHeatmap";
+import RecentCommits from "../components/code/RecentCommits";
 import MessagePage from "../components/ui/MessagePage";
 import Note from "../components/ui/Note";
 import type { Repo, Work } from "../types";
@@ -88,7 +89,11 @@ export default function Code() {
                 ))}
             </div>
 
-            <CommitHeatmap className="mt-16" />
+            {/* Same gap as the cards, so the two columns line up with them */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-16">
+                <CommitHeatmap />
+                <RecentCommits />
+            </div>
         </section>
     );
 }
