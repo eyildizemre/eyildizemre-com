@@ -14,11 +14,15 @@ export default function About() {
     const content = useAbout(lang);
     const fileName = lang === "tr" ? "hakkımda.md" : "about.md";
 
-    if (content === "loading") return null;
+    // At least a screen tall, the text being longer than one: while it loads,
+    // the footer stays out of view instead of showing and then being pushed down
+    const sectionClass = "min-h-screen px-8 sm:px-16 pt-16 pb-20";
+
+    if (content === "loading") return <section className={sectionClass} />;
     if (content === "unavailable") return <MessagePage message={ui.content.unavailable} />;
 
     return (
-        <section className="px-8 sm:px-16 pt-16 pb-20">
+        <section className={sectionClass}>
             <div className="max-w-2xl mx-auto">
                 {/* labeled frame — same editor file-panel motif as CodeDetail */}
                 <div className="border border-c-border rounded-lg overflow-hidden">
