@@ -95,6 +95,9 @@ a {
 
   .border-c-border { border-color: var(--color-border); }
   .border-c-neon   { border-color: var(--color-neon); }
+
+  /* divide-y draws its lines as borders on the children, so it needs its own color class */
+  .divide-c-border > :not([hidden]) ~ :not([hidden]) { border-color: var(--color-border); }
 }
 
 /* === Markdown teması ===
