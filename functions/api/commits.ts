@@ -2,6 +2,7 @@
 // The latest commits across the repos on the Code page, newest first
 
 import type { Commit } from "../../src/types";
+import { cached } from "../lib/cache";
 import { githubHeaders, OWNER, type GitHubEnv } from "../lib/github";
 import { listedSlugs } from "../lib/works";
 
@@ -17,9 +18,7 @@ interface GitHubCommit {
 
 const COUNT = 5;
 
-export const onRequestGet: PagesFunction<GitHubEnv> = async (context) => {
-    const token = context.env.GITHUB_TOKEN;
-
+async function fetchCommits(token: string): Promise<Response> {
     // As in /api/repos, one failed repo fails the whole response,
     // so the list never leaves out a repo without saying so
     let commits: Commit[];
@@ -65,4 +64,7 @@ export const onRequestGet: PagesFunction<GitHubEnv> = async (context) => {
             "Cache-Control": "public, max-age=3600",
         },
     });
-};
+}
+
+export const onRequestGet: PagesFunction<GitHubEnv> = (context) =>
+    cached(context, () => fetchCommits(context.env.GITHUB_TOKEN));

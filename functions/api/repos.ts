@@ -3,6 +3,7 @@
 // To test it locally: `npx wrangler pages dev` — npm run dev (Vite) won't work for this.
 
 import type { Repo } from "../../src/types";
+import { cached } from "../lib/cache";
 import { githubHeaders, OWNER, type GitHubEnv } from "../lib/github";
 import { listedSlugs } from "../lib/works";
 
@@ -16,9 +17,7 @@ interface GitHubRepo {
     html_url: string;
 }
 
-export const onRequestGet: PagesFunction<GitHubEnv> = async (context) => {
-    const token = context.env.GITHUB_TOKEN;
-
+async function fetchRepos(token: string): Promise<Response> {
     // Promise.all is used to run all the per-repo fetches in parallel and gather
     // their results into one array — a sequential for-await loop would work too, just slower.
     // One failed repo fails the whole response: the client then falls back to works.json
@@ -56,11 +55,14 @@ export const onRequestGet: PagesFunction<GitHubEnv> = async (context) => {
 
     // We had to return a Response because a Pages Function's handler must return one
     // (the runtime rejects anything else). The data rides in the body; Cache-Control
-    // marks it cacheable for ~1h so it isn't refetched from GitHub on every request.
+    // sets how long browsers and the edge cache (see lib/cache.ts) keep it: ~1h.
     return new Response(JSON.stringify(repos), {
         headers: {
             "Content-Type": "application/json",
             "Cache-Control": "public, max-age=3600",
         },
-    })
-};
+    });
+}
+
+export const onRequestGet: PagesFunction<GitHubEnv> = (context) =>
+    cached(context, () => fetchRepos(context.env.GITHUB_TOKEN));

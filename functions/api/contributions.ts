@@ -1,4 +1,5 @@
 import type { Contributions } from "../../src/types";
+import { cached } from "../lib/cache";
 import { githubHeaders, OWNER, type GitHubEnv } from "../lib/github";
 
 // Only the part of GitHub's GraphQL response this function reads
@@ -15,9 +16,7 @@ interface GraphQLResponse {
     };
 }
 
-export const onRequestGet: PagesFunction<GitHubEnv> = async (context) => {
-    const token = context.env.GITHUB_TOKEN;
-
+async function fetchContributions(token: string): Promise<Response> {
     const res = await fetch("https://api.github.com/graphql", {
         method: "POST",
         headers: { ...githubHeaders(token), "Content-Type": "application/json" },
@@ -66,4 +65,7 @@ export const onRequestGet: PagesFunction<GitHubEnv> = async (context) => {
             },
         },
     );
-};
+}
+
+export const onRequestGet: PagesFunction<GitHubEnv> = (context) =>
+    cached(context, () => fetchContributions(context.env.GITHUB_TOKEN));
