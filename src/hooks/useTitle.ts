@@ -1,8 +1,6 @@
 import { useEffect } from "react";
 
-const SITE = "eyildizemre";
-
-export const HOME_TITLE = `${SITE} – Emre Yıldız`;
+const SITE = "Emre";
 
 // The page's name first: a narrowed tab keeps only the start of its title,
 // so this is what tells several tabs of the site apart. The en dash holds up in a
