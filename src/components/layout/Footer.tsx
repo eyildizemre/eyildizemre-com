@@ -48,7 +48,7 @@ export function Footer() {
                 >
                     <LinkedInIcon />
                 </a>
-                <span className="text-f-xs tracking-[0.1em] text-c-neon">© {year}</span>
+                <span className="text-f-xs tracking-[0.1em] text-c-neon">© {year} Emre Yıldız</span>
             </div>
         </footer>
     );
