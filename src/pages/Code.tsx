@@ -37,7 +37,7 @@ export default function Code() {
         fetchData();
     }, []);
 
-    // GitHub's data once it arrives; until then, or if it fails, the cards works.json can give
+    // GitHub's data, or if that fails, the cards works.json can give
     const repos = useMemo(
         () => liveRepos ?? (Array.isArray(works) ? staticRepos(works) : []),
         [liveRepos, works]
@@ -66,6 +66,10 @@ export default function Code() {
 
     // Neither GitHub's data nor the list: nothing to show, as on Works
     if (isUnavailable) return <MessagePage message={ui.content.unavailable} />;
+    // Nothing until the cards can be drawn: drawn before them, the heatmap row
+    // sat at the top and was pushed down when they arrived. A screen tall
+    // meanwhile, so the footer isn't in view to be pushed down either.
+    if (!liveRepos && !isFallback) return <section className="min-h-screen" />;
 
     return (
         <section className="px-8 sm:px-16 pt-16 pb-20">
