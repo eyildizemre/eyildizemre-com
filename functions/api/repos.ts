@@ -2,13 +2,8 @@
 // It works on the server-side (Workers runtime); token does not pass to browser
 // To test it locally: `npx wrangler pages dev` — npm run dev (Vite) won't work for this.
 
-import { CONTENT_ORIGIN } from "../../src/data/origin";
-import { parseWorks } from "../../src/data/works";
 import type { Repo } from "../../src/types";
-
-interface Env {
-    GITHUB_TOKEN: string;
-}
+import { githubHeaders, githubSlugs, OWNER, type GitHubEnv } from "../lib/github";
 
 // Only the fields this function reads from GitHub's repo response
 interface GitHubRepo {
@@ -20,9 +15,7 @@ interface GitHubRepo {
     html_url: string;
 }
 
-const OWNER = "eyildizemre";
-
-export const onRequestGet: PagesFunction<Env> = async (context) => {
+export const onRequestGet: PagesFunction<GitHubEnv> = async (context) => {
     const token = context.env.GITHUB_TOKEN;
 
     // Promise.all is used to run all the per-repo fetches in parallel and gather
@@ -31,22 +24,12 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     // for every card instead of rendering some of them with empty fields.
     let repos: Repo[];
     try {
-        // Allowlist: only the GitHub projects listed in the site's works.json
-        const list = await fetch(`${CONTENT_ORIGIN}/works.json`);
-        if (!list.ok) throw new Error(`works.json: HTTP ${list.status}`);
-        const works = parseWorks(await list.json());
-        if (!works) throw new Error("works.json is not a list of works");
-        const slugs = works.filter((work) => work.type === "github").map((work) => work.slug);
+        const slugs = await githubSlugs();
 
         repos = await Promise.all(
             slugs.map(async (slug): Promise<Repo> => {
                 const res = await fetch(`https://api.github.com/repos/${OWNER}/${slug}`, {
-                    method: "GET",
-                    headers: {
-                        "Authorization": `Bearer ${token}`,
-                        "User-Agent": "eyildizemre-com",
-                        "Accept": "application/vnd.github+json",
-                    },
+                    headers: githubHeaders(token),
                 });
                 if (!res.ok) throw new Error(`GitHub responded ${res.status} for ${slug}`);
 

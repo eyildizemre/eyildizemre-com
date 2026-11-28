@@ -1,8 +1,5 @@
 import type { Contributions } from "../../src/types";
-
-interface Env {
-    GITHUB_TOKEN: string;
-}
+import { githubHeaders, OWNER, type GitHubEnv } from "../lib/github";
 
 // Only the part of GitHub's GraphQL response this function reads
 interface GraphQLResponse {
@@ -18,18 +15,12 @@ interface GraphQLResponse {
     };
 }
 
-const OWNER = "eyildizemre";
-
-export const onRequestGet: PagesFunction<Env> = async (context) => {
+export const onRequestGet: PagesFunction<GitHubEnv> = async (context) => {
     const token = context.env.GITHUB_TOKEN;
 
     const res = await fetch("https://api.github.com/graphql", {
         method: "POST",
-        headers: {
-            "Authorization": `Bearer ${token}`,
-            "User-Agent": "eyildizemre-com",
-            "Content-Type": "application/json",
-        },
+        headers: { ...githubHeaders(token), "Content-Type": "application/json" },
         body: JSON.stringify({
             query: `
                 query($username: String!) {
