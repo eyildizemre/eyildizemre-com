@@ -35,7 +35,7 @@ export function Sidebar({ isSidebarOpen, onClose }: SidebarProps) {
     return (
         <aside
             aria-label={ui.aria.sidebar}
-            aria-hidden={!isSidebarOpen}
+            inert={!isSidebarOpen}
             className={`fixed top-0 right-0 h-full w-[270px] bg-c-bg-secondary border-l border-c-border z-20 flex flex-col transition-transform duration-[320ms] ease-[cubic-bezier(0.4,0,0.2,1)] ${
                 isSidebarOpen ? "translate-x-0" : "translate-x-full"
             }`}
