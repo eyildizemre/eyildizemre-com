@@ -9,6 +9,7 @@ import About from "./pages/About";
 import NotFound from "./pages/NotFound";
 
 export default function App() {
+    // The server's 404s know these pages from functions/lib/pages.ts: keep the two in step
     return (
         <Routes>
             <Route element={<Layout />}>
