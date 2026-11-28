@@ -106,6 +106,9 @@ a {
    otomatik uyum sağlar (ayrıca prose-invert vb. gerekmez).
 */
 .prose-ey {
+  /* prose fixes its size at 1rem; taking it from --f-base lets the font-size setting reach
+     markdown too. Everything inside prose is sized in em, so it all scales from this. */
+  font-size: var(--f-base);
   --tw-prose-body: var(--color-text);
   --tw-prose-headings: var(--color-text);
   --tw-prose-lead: var(--color-text-muted);
