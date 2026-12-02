@@ -57,7 +57,7 @@ export default function CodeDetail() {
     return (
         <section className="px-8 sm:px-16 pt-16 pb-20">
             <div className="max-w-2xl mx-auto">
-                {/* etiketli çerçeve — editör dosya-paneli gibi */}
+                {/* labeled frame — editor file-panel motif, as on About */}
                 <div className="border border-c-border rounded-lg overflow-hidden">
                     <div className="flex items-center justify-between gap-4 border-b border-c-border bg-c-bg-secondary px-5 py-2.5">
                         <span className="font-mono text-f-2xs tracking-[0.06em] text-c-muted">README.md</span>
