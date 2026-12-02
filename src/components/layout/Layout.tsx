@@ -3,6 +3,7 @@ import { Outlet } from "react-router-dom";
 import { Header } from "./Header";
 import { Sidebar } from "./Sidebar";
 import { Footer } from "./Footer";
+import { BackToTop } from "./BackToTop";
 
 export default function Layout() {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -23,6 +24,7 @@ export default function Layout() {
 
             <main className="flex-1">
                 <Outlet />
+                <BackToTop />
             </main>
 
             <Footer />

@@ -7,6 +7,7 @@ const tr = {
     titles: { home: "Ana sayfa", works: "Projeler", code: "Kod", about: "Hakkımda" },
     theme: { toSepia: "◐ sepya", toDark: "◑ koyu" },
     sidebar: { menu: "menü", soon: "yakında" },
+    backToTop: "Başa dön",
     home: {
         currentProjects: "güncel projeler",
     },
@@ -83,6 +84,7 @@ const en: UIStrings = {
     titles: { home: "Home", works: "Works", code: "Code", about: "About" },
     theme: { toSepia: "◐ sepia", toDark: "◑ dark" },
     sidebar: { menu: "menu", soon: "soon" },
+    backToTop: "Back to top",
     home: {
         currentProjects: "current projects",
     },
