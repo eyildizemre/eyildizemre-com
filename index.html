@@ -8,6 +8,19 @@
     <meta name="description" content="I'm Emre. I am a Computer Science major. It wouldn't be a lie to say I'm bound to art, technology and philosophy at the core." />
     <meta property="og:description" content="I'm Emre. I am a Computer Science major. It wouldn't be a lie to say I'm bound to art, technology and philosophy at the core." />
     <title>Emre</title>
+    <script>
+      // The saved theme and font size, applied before the first paint so the page
+      // doesn't open in the defaults and switch once React has read them.
+      // Keys and values as in PreferencesProvider.
+      try {
+        const theme = JSON.parse(localStorage.getItem("theme"));
+        if (theme === "dark" || theme === "sepia") document.documentElement.dataset.theme = theme;
+        const fontSize = JSON.parse(localStorage.getItem("font-size"));
+        if (fontSize === "md" || fontSize === "lg") document.documentElement.dataset.fontSize = fontSize;
+      } catch {
+        // No storage or a damaged value: keep the defaults.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
