@@ -31,7 +31,10 @@ export default function CodeDetail() {
 
         async function fetchData() {
             try {
-                const res = await fetch(`https://raw.githubusercontent.com/${OWNER}/${slug}/HEAD/README.md`);
+                const res = await fetch(`https://raw.githubusercontent.com/${OWNER}/${slug}/HEAD/README.md`, {
+                    // A request GitHub never answers would leave the frame empty with no message
+                    signal: AbortSignal.timeout(8000),
+                });
                 if (!res.ok) throw new Error(`GitHub related error. Status: ${res.status}`);
                 const text = await res.text();
                 if (ignore) return;
