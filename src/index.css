@@ -70,7 +70,19 @@ body {
   background: var(--color-bg);
   color: var(--color-text);
   min-height: 100vh;
-  transition: background 0.4s, color 0.4s;
+}
+
+/* === Theme change ===
+   The browser cross-fades a snapshot of the old page into the new one (see
+   PreferencesProvider), so everything changes together. Transitions of their
+   own would run inside the new snapshot and lag behind it, so they wait. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.4s;
+}
+
+:root:active-view-transition * {
+  transition: none !important;
 }
 
 /* Tailwind preflight resets form element fonts — restore inheritance */

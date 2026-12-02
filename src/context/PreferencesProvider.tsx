@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import useLocalStorage from "../hooks/useLocalStorage";
 import { PreferencesContext, type FontSize, type Preferences, type Theme } from "./PreferencesContext";
 import type { Lang } from "../types";
@@ -26,7 +27,15 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         document.documentElement.setAttribute("data-font-size", fontSize);
     }, [fontSize]);
 
-    const value: Preferences = { theme, setTheme, lang, setLang, fontSize, setFontSize};
+    // The new theme is rendered inside a view transition, which cross-fades the whole
+    // page at once. Without one (no support, or reduced motion) the theme just switches.
+    const changeTheme = (next: Theme) => {
+        const apply = () => flushSync(() => setTheme(next));
+        if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) apply();
+        else document.startViewTransition(apply);
+    };
+
+    const value: Preferences = { theme, setTheme: changeTheme, lang, setLang, fontSize, setFontSize};
 
     return (
         <PreferencesContext.Provider value={value}>
