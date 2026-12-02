@@ -47,7 +47,7 @@ export default function CommitHeatmap() {
         }
     }, [weeks]); // scroll to end when weeks data changes
 
-    const title = <p className="text-f-xs tracking-[0.14em] text-c-muted">{ui.heatmap.title}</p>;
+    const title = <h2 className="text-f-xs tracking-[0.14em] text-c-muted">{ui.heatmap.title}</h2>;
 
     if (error) {
         return (

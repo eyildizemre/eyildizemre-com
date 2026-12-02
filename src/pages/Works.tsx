@@ -16,6 +16,7 @@ export default function Works() {
 
     return (
         <section className="px-8 sm:px-16 pt-16 pb-20">
+            <h1 className="sr-only">{ui.titles.works}</h1>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {works !== "loading" && works.map((work) => (
                     <WorkCard

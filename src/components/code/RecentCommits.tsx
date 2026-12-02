@@ -32,7 +32,7 @@ export default function RecentCommits() {
 
     return (
         <div className="flex flex-col">
-            <p className="text-f-xs tracking-[0.14em] text-c-muted mb-4">{ui.commits.title}</p>
+            <h2 className="text-f-xs tracking-[0.14em] text-c-muted mb-4">{ui.commits.title}</h2>
 
             {failed ? <Note>{ui.commits.fallback}</Note> : (
                 <ul className="flex-1 border border-c-border rounded-lg px-6 py-2 divide-y divide-c-border">

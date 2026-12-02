@@ -23,6 +23,7 @@ export default function About() {
 
     return (
         <section className={sectionClass}>
+            <h1 className="sr-only">{ui.titles.about}</h1>
             <div className="max-w-2xl mx-auto">
                 {/* labeled frame — same editor file-panel motif as CodeDetail */}
                 <div className="border border-c-border rounded-lg overflow-hidden">

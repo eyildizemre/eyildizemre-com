@@ -9,25 +9,28 @@ export default function Collapsible({ title, children }: { title: string; childr
 
     return (
         <div>
-            {/* mobile: toggle header */}
-            <button
-                type="button"
-                onClick={() => setOpen(!open)}
-                aria-expanded={open}
-                className="md:hidden w-full flex items-center justify-between"
-            >
-                <span className={titleClass}>{title}</span>
-                <span
-                    className={`text-[10px] text-c-muted transition-transform duration-[200ms] ${
-                        open ? "rotate-90" : ""
-                    }`}
+            {/* mobile: the heading holds the toggle (the usual disclosure pattern) */}
+            <h2 className="md:hidden">
+                <button
+                    type="button"
+                    onClick={() => setOpen(!open)}
+                    aria-expanded={open}
+                    className="w-full flex items-center justify-between"
                 >
-                    ▶
-                </span>
-            </button>
+                    <span className={titleClass}>{title}</span>
+                    <span
+                        aria-hidden="true"
+                        className={`text-[10px] text-c-muted transition-transform duration-[200ms] ${
+                            open ? "rotate-90" : ""
+                        }`}
+                    >
+                        ▶
+                    </span>
+                </button>
+            </h2>
 
             {/* desktop: plain label */}
-            <p className={`hidden md:block ${titleClass}`}>{title}</p>
+            <h2 className={`hidden md:block ${titleClass}`}>{title}</h2>
 
             {/* content: follows the toggle on mobile, always open on md+ */}
             <div className={`mt-6 ${open ? "block" : "hidden"} md:block`}>

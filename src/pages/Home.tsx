@@ -18,6 +18,7 @@ export default function Home() {
     // şu sıralar · Bilanço · Current Projects
     return (
         <section className="px-8 sm:px-16 py-10 border-t border-c-border">
+            <h1 className="sr-only">Emre Yıldız</h1>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8 items-start">
 
                 {/* "şu sıralar" — collapsible on mobile (default closed) */}
@@ -32,7 +33,7 @@ export default function Home() {
 
                 {/* Current Projects */}
                 <div>
-                    <p className="text-f-xs tracking-[0.14em] text-c-muted mb-6 uppercase">{ui.home.currentProjects}</p>
+                    <h2 className="text-f-xs tracking-[0.14em] text-c-muted mb-6 uppercase">{ui.home.currentProjects}</h2>
                     {works === "unavailable" ? <Note>{ui.content.unavailable}</Note> : (
                         <div className="divide-y divide-c-border border-t border-c-border">
                             {current.map((work) => (
@@ -41,7 +42,7 @@ export default function Home() {
                                         to={work.type === "github" ? `/code/${work.slug}` : `/works/${work.slug}`}
                                         className="min-w-0"
                                     >
-                                        <p className="text-f-base tracking-[0.04em] text-c-text group-hover:text-c-neon transition-colors duration-[220ms]">{work.title}</p>
+                                        <h3 className="text-f-base tracking-[0.04em] text-c-text group-hover:text-c-neon transition-colors duration-[220ms]">{work.title}</h3>
                                         <p className="text-f-xs tracking-[0.02em] text-c-muted mt-1 leading-relaxed">{work.description[lang]}</p>
                                         <p className="text-f-2xs tracking-[0.06em] text-c-muted mt-2">
                                             {work.tags.join(" · ")}

@@ -24,12 +24,14 @@ export function WorkCard({ title, description, tags, type, year, githubUrl, live
                 <span className="text-f-2xs tracking-[0.1em] text-c-muted tabular-nums">{year}</span>
             </div>
 
-            <Link
-                to={to}
-                className="text-f-lg tracking-[0.02em] text-c-text group-hover:text-c-neon transition-colors duration-[220ms]"
-            >
-                {title}
-            </Link>
+            <h2 className="text-f-lg tracking-[0.02em]">
+                <Link
+                    to={to}
+                    className="block text-c-text group-hover:text-c-neon transition-colors duration-[220ms]"
+                >
+                    {title}
+                </Link>
+            </h2>
 
             <p className="text-f-sm leading-relaxed text-c-muted">
                 {description}

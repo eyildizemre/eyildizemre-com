@@ -43,12 +43,14 @@ export function CodeCard({ slug, description, language, stars, forks, pushedAt, 
         <article className="group flex flex-col gap-4 border border-c-border rounded-lg p-6 hover:border-c-neon transition-colors duration-[220ms]">
             {/* repo name + language */}
             <div className="flex items-baseline justify-between gap-4">
-                <Link
-                    to={to}
-                    className="text-f-lg tracking-[0.02em] text-c-text group-hover:text-c-neon transition-colors duration-[220ms]"
-                >
-                    {slug}
-                </Link>
+                <h2 className="text-f-lg tracking-[0.02em]">
+                    <Link
+                        to={to}
+                        className="text-c-text group-hover:text-c-neon transition-colors duration-[220ms]"
+                    >
+                        {slug}
+                    </Link>
+                </h2>
                 {language && (
                     <span className="shrink-0 text-f-2xs tracking-[0.08em] text-c-muted">{language}</span>
                 )}

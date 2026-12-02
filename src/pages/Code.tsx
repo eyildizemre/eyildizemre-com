@@ -73,6 +73,7 @@ export default function Code() {
 
     return (
         <section className="px-8 sm:px-16 pt-16 pb-20">
+            <h1 className="sr-only">{ui.titles.code}</h1>
             {isFallback && <Note className="mb-6">{ui.code.fallback}</Note>}
 
             {languages.length > 0 && (
