@@ -27,12 +27,16 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         document.documentElement.setAttribute("data-font-size", fontSize);
     }, [fontSize]);
 
-    // The new theme is rendered inside a view transition, which cross-fades the whole
-    // page at once. Without one (no support, or reduced motion) the theme just switches.
+    // A theme change switches every color at once. Elements with color transitions of
+    // their own (hovers, the dimmed header) would otherwise fade behind the rest, so
+    // transitions are off while the new colors are computed: flushSync applies the theme,
+    // reading offsetHeight forces the styles to be computed, then transitions come back.
     const changeTheme = (next: Theme) => {
-        const apply = () => flushSync(() => setTheme(next));
-        if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) apply();
-        else document.startViewTransition(apply);
+        const root = document.documentElement;
+        root.setAttribute("data-theme-switching", "");
+        flushSync(() => setTheme(next));
+        void document.body.offsetHeight;
+        root.removeAttribute("data-theme-switching");
     };
 
     const value: Preferences = { theme, setTheme: changeTheme, lang, setLang, fontSize, setFontSize};

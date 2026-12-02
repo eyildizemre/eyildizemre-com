@@ -73,15 +73,8 @@ body {
 }
 
 /* === Theme change ===
-   The browser cross-fades a snapshot of the old page into the new one (see
-   PreferencesProvider), so everything changes together. Transitions of their
-   own would run inside the new snapshot and lag behind it, so they wait. */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.4s;
-}
-
-:root:active-view-transition * {
+   Transitions wait while the theme switches (see PreferencesProvider). */
+[data-theme-switching] * {
   transition: none !important;
 }
 
