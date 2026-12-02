@@ -53,6 +53,18 @@
   box-sizing: border-box;
 }
 
+/* === Scrollbars ===
+   Thin and in the theme's muted color, for the page and every scrolling area.
+   scrollbar-color is inherited from html, where the theme is set, so it follows
+   the theme; scrollbar-width isn't inherited, so every element gets it. */
+html {
+  scrollbar-color: var(--color-text-muted) transparent;
+}
+
+* {
+  scrollbar-width: thin;
+}
+
 body {
   font-family: 'Georgia', serif;
   background: var(--color-bg);
