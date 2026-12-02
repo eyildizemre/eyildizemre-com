@@ -114,8 +114,9 @@ export default function CommitHeatmap() {
                 {/* The weeks share the width; below 10px a cell stops shrinking and the grid scrolls.
                     The min width is that smallest grid, spelled out: a sticky label can't leave its grid,
                     so a grid only as wide as the box would carry the labels off after one screen.
-                    3rem is room for the day names. */}
-                <div ref={scrollRef} className="overflow-x-auto">
+                    3rem is room for the day names. `isolate` keeps the labels' z-index inside this box,
+                    so they stay above the cells but below the sidebar's overlay. */}
+                <div ref={scrollRef} className="overflow-x-auto isolate">
                     <div
                         className="grid [--gap:3px] lg:[--gap:4px] gap-[var(--gap)]"
                         style={{
