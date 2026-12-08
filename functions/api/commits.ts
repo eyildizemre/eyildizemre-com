@@ -16,7 +16,9 @@ interface GitHubCommit {
     };
 }
 
-const COUNT = 5;
+const COUNT = 50;
+// The most one request returns: more than COUNT, so the merge commits filtered out can't leave a repo short
+const PER_REPO = 100;
 
 async function fetchCommits(token: string): Promise<Response> {
     // As in /api/repos, one failed repo fails the whole response,
@@ -27,8 +29,7 @@ async function fetchCommits(token: string): Promise<Response> {
 
         const perRepo = await Promise.all(
             slugs.map(async (slug): Promise<Commit[]> => {
-                // COUNT from each repo is enough: the merged list can't need more from any one of them
-                const res = await fetch(`https://api.github.com/repos/${OWNER}/${slug}/commits?per_page=${COUNT}`, {
+                const res = await fetch(`https://api.github.com/repos/${OWNER}/${slug}/commits?per_page=${PER_REPO}`, {
                     headers: githubHeaders(token),
                 });
                 if (!res.ok) throw new Error(`GitHub responded ${res.status} for ${slug}`);
