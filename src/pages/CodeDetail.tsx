@@ -5,6 +5,7 @@ import { useWorks } from "../hooks/useContent";
 import MessagePage from "../components/ui/MessagePage";
 import NotFound from "./NotFound";
 import { pageTitle, useTitle } from "../hooks/useTitle";
+import { readmeUrlResolver } from "../utils/readmeUrl";
 
 const Markdown = lazy(() => import("../components/ui/Markdown"));
 
@@ -73,7 +74,9 @@ export default function CodeDetail() {
                     <div className="px-6 py-7 sm:px-8">
                         <Suspense fallback={<p className="text-c-muted">...</p>}>
                             {/* The README's own "#" heading is the page's h1; without a README the repo name stands in for it */}
-                            <Markdown>{failed ? `# ${slug}\n\n${ui.codedetail.placeholder}` : readme ?? ""}</Markdown>
+                            <Markdown resolveUrl={readmeUrlResolver(`${OWNER}/${slug}`)}>
+                                {failed ? `# ${slug}\n\n${ui.codedetail.placeholder}` : readme ?? ""}
+                            </Markdown>
                         </Suspense>
                     </div>
                 </div>
