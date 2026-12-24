@@ -11,7 +11,7 @@ function isWork(value: unknown): value is Work {
         && isString(description?.tr)
         && isString(description?.en)
         && (w.type === "github" || w.type === "creative")
-        && (w.status === "active" || w.status === "completed" || w.status === "planned")
+        && (w.status === "active" || w.status === "passively-maintained" || w.status === "completed" || w.status === "planned")
         && typeof w.current === "boolean"
         && Array.isArray(w.tags) && w.tags.every(isString)
         && typeof w.year === "number"

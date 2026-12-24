@@ -24,7 +24,7 @@ export interface Work {
     title: string;
     description: Localized;
     type: "github" | "creative";
-    status: "active" | "completed" | "planned";
+    status: "active" | "passively-maintained" | "completed" | "planned";
     current: boolean;
     tags: string[];
     year: number;

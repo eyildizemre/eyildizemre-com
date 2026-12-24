@@ -18,9 +18,16 @@ test("a list of works is accepted", () => {
     expect(parseWorks([])).toEqual([]);
 });
 
+test("every status is accepted", () => {
+    for (const status of ["active", "passively-maintained", "completed", "planned"]) {
+        expect(parseWorks([{ ...work, status }])).not.toBeNull();
+    }
+});
+
 test("one malformed entry rejects the whole list", () => {
     expect(parseWorks([work, { ...work, description: undefined }])).toBeNull();
     expect(parseWorks([{ ...work, type: "poem" }])).toBeNull();
+    expect(parseWorks([{ ...work, status: "done" }])).toBeNull();
 });
 
 test("anything but a list is rejected", () => {
