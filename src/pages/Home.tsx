@@ -1,5 +1,8 @@
+import { useRef, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { useWorks } from "../hooks/useContent";
+import { usePeekHeight } from "../hooks/usePeekHeight";
+import { HOVER_SCROLLBAR } from "../components/ui/scrollbar";
 import { pageTitle, useTitle } from "../hooks/useTitle";
 import { useUI } from "../i18n/ui";
 import { usePreferences } from "../context/PreferencesContext";
@@ -14,6 +17,8 @@ export default function Home() {
     const { lang } = usePreferences();
     const works = useWorks();
     const current = Array.isArray(works) ? works.filter(w => w.current) : [];
+    const listRef = useRef<HTMLDivElement>(null);
+    const peekHeight = usePeekHeight(listRef, 2, current.length);
 
     // şu sıralar · Bilanço · Current Projects
     return (
@@ -35,7 +40,13 @@ export default function Home() {
                 <div>
                     <h2 className="text-f-xs tracking-[0.14em] text-c-muted mb-6 uppercase">{ui.home.currentProjects}</h2>
                     {works === "unavailable" ? <Note>{ui.content.unavailable}</Note> : (
-                        <div className="divide-y divide-c-border border-t border-c-border">
+                        // From md, where the columns stand side by side, two projects show whole and
+                        // the rest scroll, so the row keeps its height however many are current
+                        <div
+                            ref={listRef}
+                            style={{ "--peek": peekHeight ? `${peekHeight}px` : undefined } as CSSProperties}
+                            className={`relative divide-y divide-c-border border-t border-c-border md:max-h-[var(--peek)] md:overflow-y-auto ${HOVER_SCROLLBAR}`}
+                        >
                             {current.map((work) => (
                                 <div key={work.slug} className="group flex items-start justify-between gap-4 py-4">
                                     <Link

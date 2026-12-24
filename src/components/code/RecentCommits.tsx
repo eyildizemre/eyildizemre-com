@@ -3,6 +3,7 @@ import { usePreferences } from "../../context/PreferencesContext";
 import { useUI } from "../../i18n/ui";
 import type { Commit } from "../../types";
 import Note from "../ui/Note";
+import { HOVER_SCROLLBAR } from "../ui/scrollbar";
 
 // The box's height in rows of the list. A row is py-2 and the subject's line; below sm also mt-1
 // and the repo's line. Five and a half rows, so the cut row says the list goes on. From lg the box
@@ -12,11 +13,6 @@ const BOX_HEIGHT =
     "min-h-[calc(5.5*(1.25rem+var(--f-sm)*1.625+var(--f-2xs)*1.5)+1rem)] " +
     "sm:min-h-[calc(5.5*(1rem+var(--f-sm)*1.625)+1rem)] " +
     "lg:min-h-[calc(4*(1rem+var(--f-sm)*1.625)+1rem)]";
-
-const SCROLLBAR =
-    "[scrollbar-color:transparent_transparent] " +
-    "hover:[scrollbar-color:var(--color-text-muted)_transparent] " +
-    "focus-within:[scrollbar-color:var(--color-text-muted)_transparent]";
 
 export default function RecentCommits() {
     const [commits, setCommits] = useState<Commit[] | null>(null);
@@ -47,8 +43,8 @@ export default function RecentCommits() {
 
             {failed ? <Note>{ui.commits.fallback}</Note> : (
                 // Size containment keeps the list from setting the box's height, so it scrolls inside.
-                // The scrollbar keeps its space but shows only on hover or keyboard focus.
-                <ul className={`flex-1 [contain:size] overflow-y-auto ${BOX_HEIGHT} ${SCROLLBAR} border border-c-border rounded-lg px-6 py-2 divide-y divide-c-border`}>
+                // The scrollbar shows only on hover or keyboard focus.
+                <ul className={`flex-1 [contain:size] overflow-y-auto ${BOX_HEIGHT} ${HOVER_SCROLLBAR} border border-c-border rounded-lg px-6 py-2 divide-y divide-c-border`}>
                     {commits?.map((c) => (
                         <li key={c.url}>
                             <a
